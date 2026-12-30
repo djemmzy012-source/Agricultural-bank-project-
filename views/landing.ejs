@@ -786,6 +786,31 @@
         visibility: visible !important;
       }
     }
+  
+    /* Ensure the mobile Sign On action is high-contrast and easy to find. */
+    @media (max-width: 760px) {
+      html body header.main-header .header-inner .header-actions a.btn-outline {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 42px !important;
+        padding: 0 17px !important;
+        background: #0c3f24 !important;
+        color: #ffffff !important;
+        border: 1px solid #0c3f24 !important;
+        border-radius: 4px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      html body header.main-header .header-inner .header-actions a.btn-outline:focus-visible {
+        outline: 3px solid #b99a55 !important;
+        outline-offset: 2px !important;
+      }
+    }
+
   </style>
   <link rel="stylesheet" href="/css/banking-redesign.css">
 </head>
