@@ -892,6 +892,91 @@
       .account-actions .btn { padding:0 8px; }
     }
 
+  
+    /* Traditional bank overview: balanced account summary and a restrained support rail. */
+    html body .summary-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    html body .summary-card:first-child {
+      background: #ffffff !important;
+      color: var(--ink) !important;
+      border-color: var(--border) !important;
+      padding: 17px 18px !important;
+    }
+    html body .summary-card:first-child .summary-label,
+    html body .summary-card:first-child .summary-foot {
+      color: var(--muted) !important;
+    }
+    html body .summary-card:first-child .summary-number {
+      color: var(--green) !important;
+      font-size: 24px !important;
+    }
+    html body .summary-card:first-child .balance-visibility-toggle {
+      color: var(--green) !important;
+      border-color: #cbd5ce !important;
+    }
+    html body .summary-card:last-child { display: block !important; }
+    html body .dashboard-grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 285px !important;
+      gap: 22px !important;
+      align-items: start !important;
+    }
+    html body .dashboard-grid > .sidebar {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+      margin: 0 !important;
+      min-width: 0;
+    }
+    html body .sidebar .side-card {
+      border-radius: 5px !important;
+      padding: 16px !important;
+    }
+    html body .summary-card,
+    html body .accounts-card,
+    html body .activity-card,
+    html body .side-card {
+      box-shadow: none !important;
+    }
+    html body .account-actions .more-wrap { display: block !important; }
+    html body .account-actions .more-toggle { display: inline-flex !important; }
+    @media (max-width: 900px) {
+      html body .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 18px !important;
+      }
+      html body .dashboard-grid > .sidebar {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        margin-top: 18px !important;
+      }
+      html body .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (max-width: 600px) {
+      html body .dashboard-grid > .sidebar {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      html body .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      html body .summary-card:first-child {
+        grid-column: 1 / -1;
+        padding: 17px 15px !important;
+      }
+      html body .summary-card:first-child .summary-number {
+        font-size: 25px !important;
+      }
+      html body .account-actions {
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+      }
+    }
+
   </style>
   <link rel="stylesheet" href="/css/banking-redesign.css">
 </head>
