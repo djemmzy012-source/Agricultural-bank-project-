@@ -762,6 +762,30 @@
       .promo-side { min-height: 320px; }
     }
 
+  
+    /* Keep the mobile landing header light and make Sign On unmistakable. */
+    @media (max-width: 760px) {
+      html body header.main-header {
+        background: #ffffff !important;
+        color: #1a1a1a !important;
+        border-bottom: 1px solid #dce4de !important;
+      }
+      html body header.main-header .header-actions a.btn-outline {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: 42px !important;
+        padding: 0 16px !important;
+        background: #ffffff !important;
+        color: #0c3f24 !important;
+        border: 1.5px solid #0c3f24 !important;
+        border-radius: 4px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+    }
   </style>
   <link rel="stylesheet" href="/css/banking-redesign.css">
 </head>
