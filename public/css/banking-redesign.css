@@ -344,3 +344,231 @@ body { min-width: 0; }
   .account-actions .more-wrap { flex: 1 1 100%; }
 }
 
+/* AgriBank phone-width and header normalization v2 */
+/* Normalize the signed-in and shared site headers without changing page links. */
+html body .topbar,
+html body .nav-container,
+html body .bank-header,
+html body header.main-header {
+  background: #123f2b !important;
+  color: #fff !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-shadow: none !important;
+}
+html body .topbar-inner,
+html body .nav-container > .nav,
+html body .bank-header .header-inner,
+html body header.main-header .header-inner {
+  width: min(1240px, calc(100% - 40px)) !important;
+  max-width: 1240px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+html body .nav-container .logo {
+  color: #fff !important;
+  flex: 0 0 auto;
+}
+html body .nav-container > .nav > ul {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px 14px !important;
+}
+html body .nav-container > .nav > ul a:not(.btn) {
+  color: rgba(255,255,255,.94) !important;
+}
+html body .nav-container > .nav > ul .btn-outline {
+  color: #fff !important;
+  border-color: rgba(255,255,255,.45) !important;
+}
+html body .nav-container > .nav > ul .btn-primary {
+  background: #fff !important;
+  border-color: #fff !important;
+  color: #123f2b !important;
+}
+html body .main,
+html body main.main {
+  width: 100% !important;
+  max-width: 1280px !important;
+  min-width: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: clamp(14px, 3vw, 24px) !important;
+  padding-right: clamp(14px, 3vw, 24px) !important;
+}
+html body .dashboard-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html body .dashboard-grid > *,
+html body .content-stack,
+html body .accounts-card,
+html body .activity-card,
+html body .account-row,
+html body .summary-grid > *,
+html body .account-top > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html body .accounts-card,
+html body .activity-card,
+html body .account-row,
+html body .accounts-header,
+html body .section-heading {
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+html body .account-name,
+html body .balance-main,
+html body .summary-number,
+html body .total-balance,
+html body .tx-name,
+html body .tx-amount {
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+html body .account-actions {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html body .more-wrap { position: relative; }
+html body .more-menu {
+  z-index: 1000 !important;
+  max-width: min(230px, calc(100vw - 28px)) !important;
+  max-height: min(58vh, 400px) !important;
+  overflow-y: auto !important;
+}
+@media (max-width: 760px) {
+  html body .topbar,
+  html body .nav-container,
+  html body .bank-header,
+  html body header.main-header {
+    min-height: 56px !important;
+  }
+  html body .topbar-inner,
+  html body .nav-container > .nav,
+  html body .bank-header .header-inner,
+  html body header.main-header .header-inner {
+    width: calc(100% - 28px) !important;
+    min-height: 56px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  html body .brand-logo {
+    width: auto !important;
+    max-width: min(43vw, 154px) !important;
+    max-height: 34px !important;
+    height: auto !important;
+  }
+  html body .top-nav {
+    display: none !important;
+  }
+  html body .top-actions,
+  html body .header-actions {
+    margin-left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    white-space: nowrap !important;
+  }
+  html body .top-actions a,
+  html body .header-actions a {
+    font-size: 12px !important;
+    padding: 6px 5px !important;
+  }
+  html body .subnav {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 10px !important;
+  }
+  html body .subnav-inner {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  html body .subnav a {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  html body .nav-container > .nav > ul {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    padding: 3px 0 5px !important;
+    scrollbar-width: none;
+  }
+  html body .nav-container > .nav > ul::-webkit-scrollbar { display: none; }
+  html body .main,
+  html body main.main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 18px 14px 32px !important;
+    overflow: visible !important;
+  }
+  html body .dashboard-grid {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  html body .dashboard-grid > .sidebar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    margin: 16px 0 0 !important;
+  }
+  html body .accounts-header,
+  html body .section-heading,
+  html body .account-top {
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+  html body .account-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 7px !important;
+  }
+  html body .account-actions > .btn,
+  html body .account-actions .more-wrap {
+    flex: 1 1 90px !important;
+    min-width: 0 !important;
+  }
+  html body .account-actions .more-wrap > .btn { width: 100% !important; }
+  html body .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 390px) {
+  html body .topbar-inner,
+  html body .nav-container > .nav {
+    width: calc(100% - 24px) !important;
+  }
+  html body .brand-logo { max-width: 38vw !important; }
+  html body .top-actions a { font-size: 11px !important; }
+  html body .summary-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html body .account-actions > .btn,
+  html body .account-actions .more-wrap { flex-basis: 100% !important; }
+}
