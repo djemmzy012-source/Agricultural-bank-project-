@@ -789,6 +789,35 @@
 
       .welcome-date { white-space: normal; }
     }
+  
+    /* Responsive refinement: preserve dashboard hierarchy on compact screens. */
+    @media (max-width: 900px) {
+      .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .main { padding-left: 18px; padding-right: 18px; }
+    }
+    @media (max-width: 640px) {
+      .topbar { padding-left: 14px; padding-right: 14px; }
+      .topbar-inner { flex-wrap: wrap; gap: 8px; }
+      .brand-logo { max-width: 150px; }
+      .top-nav { order: 3; width: 100%; overflow-x: auto; }
+      .top-actions { margin-left: auto; }
+      .main { padding: 20px 13px 34px; }
+      .greeting { font-size: 23px; margin-bottom: 17px; }
+      .accounts-header { padding: 14px; align-items: flex-start; }
+      .account-filter { flex-wrap: wrap; }
+      .accounts-card, .side-card { min-width: 0; }
+      .account-row { padding: 16px 14px; }
+      .balance-heading { align-items: flex-start; flex-wrap: wrap; }
+      .total-balance strong { font-size: 16px; }
+      .side-card { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 380px) {
+      .brand-logo { max-width: 132px; }
+      .main { padding-left: 10px; padding-right: 10px; }
+      .account-row { padding-left: 12px; padding-right: 12px; }
+      .accounts-header select { max-width: 100%; }
+    }
+
   </style>
 </head>
 
