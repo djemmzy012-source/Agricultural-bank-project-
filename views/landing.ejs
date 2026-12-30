@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="AgriBank — personal banking, business banking, and agricultural finance.">
   <meta name="theme-color" content="#0c3f24">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,7 +199,7 @@
       margin: 0 auto;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 1fr;
       gap: 36px;
       align-items: stretch;
     }
@@ -633,8 +634,8 @@
       .main-nav, .secondary-nav { display: none !important; }
       .hero-section { padding: 16px 0 20px; }
       .hero-inner { display: flex; flex-direction: column; gap: 0; padding: 0 14px; }
-      .promo-side { order: 1; width: 100%; min-height: 320px; border-radius: 9px; padding: 28px 20px; background-position: center right; }
-      .promo-content { max-width: 100%; padding-right: 74px; }
+      .promo-side { order: 1; width: 100%; min-height: 340px; border-radius: 9px; padding: 104px 20px 28px; background-position: center right; }
+      .promo-content { max-width: 100%; padding-right: 0; }
       .promo-side h1 { font-size: clamp(27px, 7vw, 34px); line-height: 1.16; }
       .promo-text { font-size: 15px; max-width: 34rem; }
       .promo-badge { top: 16px; right: 13px; padding: 8px 10px; }
@@ -653,8 +654,8 @@
     }
     @media (max-width: 380px) {
       .brand-logo { width: 128px; }
-      .promo-side { min-height: 300px; padding: 25px 16px; }
-      .promo-content { padding-right: 58px; }
+      .promo-side { min-height: 330px; padding: 100px 16px 25px; }
+      .promo-content { padding-right: 0; }
       .promo-side h1 { font-size: 26px; }
       .promo-badge { right: 9px; }
       .offer-inner, .product-grid { gap: 9px; }
