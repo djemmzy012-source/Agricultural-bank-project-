@@ -849,6 +849,49 @@
       .tx-amount { font-size: 12px; }
     }
 
+  
+    /* Refined mobile-first account overview */
+    .brand-logo { filter: brightness(0) invert(1); }
+    .summary-grid { grid-template-columns: minmax(0,1.45fr) repeat(2,minmax(0,1fr)); gap:12px; }
+    .summary-card:first-child { background:linear-gradient(135deg,#0c3f24,#145c35); color:#fff; border-color:#0c3f24; padding:20px 22px; }
+    .summary-card:first-child .summary-label,.summary-card:first-child .summary-foot { color:rgba(255,255,255,.8); }
+    .summary-card:first-child .summary-number { font-size:clamp(26px,3vw,34px); }
+    .summary-card:first-child .balance-visibility-toggle { color:#fff; border-color:rgba(255,255,255,.45); }
+    .summary-card:last-child { display:none; }
+    .accounts-header .total-balance { display:none; }
+    .balance-meta { display:none; }
+    .account-top { align-items:center; margin-bottom:8px; }
+    .account-actions { gap:8px; }
+    .account-actions .btn { min-height:34px; }
+    .more-toggle { display:none; }
+    .account-actions .more-wrap { display:none; }
+    .account-actions .btn-green::after { content:''; }
+    .account-actions .btn-outline { display:inline-flex; }
+    @media (max-width:640px) {
+      .topbar { min-height:58px; }
+      .topbar-inner { flex-wrap:nowrap; }
+      .top-nav { display:none; }
+      .top-actions { gap:12px; }
+      .subnav-inner { display:flex; overflow-x:auto; scrollbar-width:none; white-space:nowrap; }
+      .subnav-inner::-webkit-scrollbar { display:none; }
+      .subnav a { flex:0 0 auto; white-space:nowrap; padding:12px 13px 10px; font-size:13px; }
+      .summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:16px; }
+      .summary-card:first-child { grid-column:1 / -1; padding:19px 17px; border-radius:12px; }
+      .summary-card:not(:first-child) { padding:13px 12px; border-radius:9px; }
+      .summary-card:not(:first-child) .summary-number { font-size:19px; }
+      .summary-card:not(:first-child) .summary-label { font-size:12px; }
+      .summary-card:not(:first-child) .summary-foot { font-size:11px; }
+      .account-top { flex-direction:row; align-items:center; flex-wrap:wrap; }
+      .account-actions { width:auto; margin-left:auto; flex-wrap:nowrap; }
+      .account-actions .btn { padding:0 10px; font-size:12px; }
+      .balance-main { font-size:25px; margin-top:6px; }
+      .balance-label { margin-bottom:0; }
+    }
+    @media (max-width:380px) {
+      .summary-card:first-child .summary-number { font-size:27px; }
+      .account-actions .btn { padding:0 8px; }
+    }
+
   </style>
 </head>
 
@@ -1070,7 +1113,8 @@
                   </div>
 
                   <div class="account-actions">
-                    <a href="/transfer" class="btn btn-green">Transfer money</a>
+                    <a href="/transfer" class="btn btn-green">Transfer</a>
+                    <a href="/accounts" class="btn btn-outline">Details</a>
 
                     <div class="more-wrap">
                       <button
