@@ -1100,7 +1100,7 @@
         <div>
           <h2 class="history-card-title">Bill Payment Activity</h2>
           <p class="history-card-description">
-            Search your records or filter them by date and status.
+            Search your payment records or filter by date.
           </p>
         </div>
 
@@ -1122,17 +1122,6 @@
             placeholder="Search payee, account or reference..."
             autocomplete="off"
           >
-        </div>
-
-        <div class="filter-group">
-          <label class="filter-label" for="history-status">Payment status</label>
-          <select id="history-status" class="filter-select">
-            <option value="">All statuses</option>
-            <option value="completed">Completed</option>
-            <option value="pending">Pending</option>
-            <option value="failed">Failed</option>
-            <option value="other">Other</option>
-          </select>
         </div>
 
         <div class="filter-group">
@@ -1163,7 +1152,6 @@
                 <th scope="col">Payment date</th>
                 <th scope="col">Payee / reference</th>
                 <th scope="col">From account</th>
-                <th scope="col">Status</th>
                 <th scope="col" style="text-align:right;">Amount</th>
                 <th scope="col">Details</th>
               </tr>
@@ -1215,12 +1203,6 @@
                     <span class="account-name"><%= accountName %></span>
                     <span class="account-mask">
                       <%= accountNumber ? '•••• ' + String(accountNumber).slice(-4) : 'Account details unavailable' %>
-                    </span>
-                  </td>
-
-                  <td>
-                    <span class="status-badge <%= transactionStatusClass %>">
-                      <%= transactionStatus %>
                     </span>
                   </td>
 
