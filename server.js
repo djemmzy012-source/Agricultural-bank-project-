@@ -1043,23 +1043,13 @@ app.get('/', (req, res) => {
     );
   }
 
-  res.render('landing', {
-    user: null,
-    demoCredentials: {
-      customer: { username: 'farmerdemo', password: 'Demo@123' },
-      admin: { username: 'admin', password: 'Admin@123' }
-    }
-  });
+  res.render('landing', { user: null });
 });
 
 app.get('/login', (req, res) => {
   res.render('login', {
     error: req.query.error || null,
-    success: req.query.registered ? 'Account created. Please sign in.' : null,
-    demoCredentials: {
-      customer: { username: 'farmerdemo', password: 'Demo@123' },
-      admin: { username: 'admin', password: 'Admin@123' }
-    }
+    success: req.query.registered ? 'Account created. Please sign in.' : null
   });
 });
 
