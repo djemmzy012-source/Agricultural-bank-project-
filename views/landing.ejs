@@ -583,6 +583,39 @@
         width: 145px;
       }
     }
+  
+    /* Clean mobile navigation and consistent wordmark contrast */
+    .brand-logo,.footer-logo { filter:brightness(0) invert(1); }
+    .mobile-menu-btn { width:40px;height:40px;display:none;align-items:center;justify-content:center;border:1px solid #d7e2da;border-radius:7px;background:#fff;color:var(--green);font-size:21px; }
+    .mobile-menu-panel { display:none; background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:10px 18px 16px; box-shadow:0 12px 20px rgba(0,0,0,.07); }
+    .mobile-menu-panel[hidden] { display:none; }
+    .mobile-menu-panel a { display:block;padding:11px 8px;border-bottom:1px solid #edf0ed;font-weight:600;color:#24372b; }
+    .mobile-menu-panel a:last-child { border-bottom:0; }
+    .offer-icon { border-radius:9px;width:40px;height:40px;font-size:0;position:relative; }
+    .offer-icon::before { font-size:19px;font-weight:700; }
+    .offer-icon.icon-check::before { content:'✓'; }
+    .offer-icon.icon-rate::before { content:'%'; }
+    .offer-icon.icon-land::before { content:'⌂'; }
+    .offer-icon.icon-save::before { content:'◇'; }
+    @media(max-width:900px) {
+      .mobile-menu-btn { display:inline-flex; }
+      .header-inner { gap:12px; }
+      .header-actions { margin-left:auto; }
+      .header-actions .btn-outline { display:none; }
+      .header-actions .btn-green { padding:9px 13px; }
+      .secondary-nav { display:none; }
+      .top-bar-inner a:nth-child(n+3) { display:none; }
+      .top-bar-inner { justify-content:flex-end; }
+    }
+    @media(max-width:600px) {
+      .header-inner { padding:9px 14px; }
+      .brand-logo { width:142px; }
+      .mobile-menu-btn { flex:0 0 38px; }
+      .header-actions { gap:0; }
+      .header-actions .btn-green { min-height:38px; }
+      .top-bar-inner { padding:6px 14px; gap:16px; }
+    }
+
   </style>
 </head>
 <body>
@@ -601,7 +634,7 @@
   <header class="main-header">
     <div class="header-inner">
       <div style="display:flex;align-items:center;gap:14px;">
-        <button class="mobile-menu-btn" id="menuToggle">☰</button>
+        <button class="mobile-menu-btn" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobileMenu">☰</button>
         <a href="/" class="brand" aria-label="AgriBank Home">
           <img
             src="/images/agribank-logo.png"
@@ -634,6 +667,11 @@
       </div>
     </div>
   </header>
+
+  <nav class="mobile-menu-panel" id="mobileMenu" aria-label="Mobile navigation" hidden>
+    <a href="/">Personal</a><a href="/small-business">Business Banking</a><a href="/commercial-farming">Commercial Farming</a><a href="/loans">Loans</a><a href="/about">About Us</a>
+    <a href="/promo-checking">Checking</a><a href="/register">Savings &amp; CDs</a><a href="/credit-cards">Credit Cards</a><a href="/deposits">Deposits</a><a href="/transfer">Transfers</a><a href="/billpay">Bill Pay</a>
+  </nav>
 
   <!-- Secondary nav -->
   <div class="secondary-nav">
@@ -714,25 +752,25 @@
   <section class="offer-cards">
     <div class="offer-inner">
       <a href="/register" class="offer-card">
-        <div class="offer-icon">C</div>
+        <div class="offer-icon icon-check" aria-hidden="true"></div>
         <h3>New customer? Get a $200 bonus</h3>
         <p>Open an eligible checking account and meet the direct deposit requirements.</p>
         <span class="offer-link">See offer details →</span>
       </a>
       <a href="/credit-cards" class="offer-card">
-        <div class="offer-icon">%</div>
+        <div class="offer-icon icon-rate" aria-hidden="true"></div>
         <h3>0% intro APR for 15 months</h3>
         <p>On purchases and balance transfers with an eligible credit card. Terms apply.</p>
         <span class="offer-link">Learn more →</span>
       </a>
       <a href="/loans" class="offer-card">
-        <div class="offer-icon">$</div>
+        <div class="offer-icon icon-land" aria-hidden="true"></div>
         <h3>Equipment & land financing</h3>
         <p>Competitive options for farm equipment, vehicles, and agricultural land.</p>
         <span class="offer-link">Explore loans →</span>
       </a>
       <a href="/deposits" class="offer-card">
-        <div class="offer-icon">S</div>
+        <div class="offer-icon icon-save" aria-hidden="true"></div>
         <h3>Savings rates today</h3>
         <p>See current rates on savings accounts and certificates of deposit.</p>
         <span class="offer-link">Check rates →</span>
@@ -835,5 +873,19 @@
     </div>
   </footer>
 
+<script>
+  (function () {
+    var toggle = document.getElementById("menuToggle");
+    var menu = document.getElementById("mobileMenu");
+    if (!toggle || !menu) return;
+    toggle.addEventListener("click", function () {
+      var isOpen = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!isOpen));
+      toggle.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
+      menu.hidden = isOpen;
+      toggle.textContent = isOpen ? "☰" : "×";
+    });
+  }());
+  </script>
 </body>
 </html>
