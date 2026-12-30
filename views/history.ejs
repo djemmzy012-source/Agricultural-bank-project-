@@ -887,6 +887,32 @@
         transition-duration: .01ms !important;
       }
     }
+  
+    /* Responsive refinement: bill-payment history remains readable on phones. */
+    @media (max-width: 760px) {
+      .page-wrap { padding: 22px 16px 38px; }
+      .header-inner { padding-left: 16px; padding-right: 16px; }
+      .nav-inner { padding-left: 10px; padding-right: 10px; }
+      .secondary-inner { padding-left: 16px; padding-right: 16px; gap: 18px; }
+    }
+    @media (max-width: 520px) {
+      .page-wrap { padding: 18px 12px 32px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .page-heading > * { max-width: 100%; }
+      .page-heading .btn, .page-heading a.btn { width: 100%; justify-content: center; }
+      .header-inner { min-height: 52px; padding: 7px 12px; gap: 10px; }
+      .brand-logo { max-width: 145px; max-height: 34px; }
+      .header-actions { gap: 10px; }
+      .nav-inner { min-height: 42px; }
+      .nav-link { min-height: 42px; padding: 10px 12px 8px; }
+      .secondary-inner { padding: 0 12px; gap: 15px; }
+      .secondary-link { min-height: 38px; }
+      .panel, .history-panel, .table-panel { min-width: 0; }
+      .filter-grid, .filter-row, .filters-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .table-wrap, .table-responsive { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { width: 100%; }
+    }
+
   </style>
 </head>
 
