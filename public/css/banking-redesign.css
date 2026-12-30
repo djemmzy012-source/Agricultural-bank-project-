@@ -170,3 +170,177 @@ td, th { border-color: var(--bank-border) !important; }
   .panel, .form-card, .content-card { padding: 15px !important; }
   .account-top { gap: 8px !important; }
 }
+
+/* AgriBank responsive consistency pass — shared across account pages */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+body { min-width: 0; }
+.topbar, .nav-container, .bank-header, header.main-header {
+  width: 100%;
+  max-width: 100%;
+}
+.topbar-inner, .header-inner, .nav-container .nav {
+  min-width: 0;
+  width: 100%;
+}
+.brand, .logo { min-width: 0; }
+.main, .page, .page-wrap, .page-container, .main-content, .content-wrap {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.dashboard-grid, .content-stack, .accounts-card, .activity-card,
+.accounts-panel, .account-row, .summary-card, .panel, .content-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.account-name, .balance-main, .balance-amount, .summary-number,
+.summary-amount, .total-balance, .transaction-table td {
+  overflow-wrap: anywhere;
+}
+.table-scroll, .table-wrap, .table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.more-menu {
+  max-width: min(230px, calc(100vw - 28px));
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 760px) {
+  .topbar, .nav-container, .bank-header, header.main-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .topbar-inner, .header-inner, .nav-container .nav {
+    min-height: 58px;
+    gap: 10px !important;
+  }
+  .brand-logo, .logo img {
+    width: auto;
+    max-width: min(42vw, 154px);
+    max-height: 36px;
+    height: auto;
+  }
+  /* Keep one calm header row; the compact secondary row carries page navigation. */
+  .top-nav, .primary-nav, .nav-links {
+    display: none !important;
+  }
+  .top-actions, .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px !important;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .top-actions a, .header-actions a {
+    font-size: 12px !important;
+    padding: 7px 5px !important;
+  }
+  .subnav, .secondary-nav {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .subnav-inner, .secondary-inner {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 2px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .subnav a, .secondary-link {
+    flex: 0 0 auto;
+    padding: 11px 10px 9px !important;
+    font-size: 12.5px !important;
+  }
+  .main, .page, .page-wrap, .page-container, .main-content, .content-wrap {
+    padding: 20px 14px 34px !important;
+  }
+  .dashboard-grid {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+  .dashboard-grid > .content-stack,
+  .dashboard-grid > .sidebar {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard-grid > .sidebar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-top: 16px !important;
+  }
+  .accounts-header, .panel-header, .section-heading {
+    min-width: 0;
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 14px !important;
+  }
+  .account-filter {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .account-filter select { max-width: 100%; }
+  .total-balance { max-width: 100%; }
+  .account-row, .panel-body {
+    padding: 15px 14px !important;
+  }
+  .account-top {
+    min-width: 0;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  .account-actions {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+  .account-actions > .btn,
+  .account-actions .more-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .account-actions .more-wrap .btn { width: 100%; }
+  .more-menu {
+    right: 0;
+    left: auto;
+    z-index: 500;
+  }
+  .balance-main, .balance-amount { font-size: clamp(22px, 6vw, 27px) !important; }
+  .summary-grid, .summary-cards, .dashboard-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  .summary-card { padding: 14px !important; }
+  .welcome-row { min-width: 0; flex-wrap: wrap; gap: 10px !important; }
+  .welcome-date { white-space: normal !important; }
+  .transaction-table { min-width: 620px; }
+}
+@media (max-width: 390px) {
+  .top-actions, .header-actions { gap: 5px !important; }
+  .top-actions a, .header-actions a { font-size: 11px !important; }
+  .brand-logo, .logo img { max-width: 39vw; }
+  .summary-grid, .summary-cards, .dashboard-summary {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .summary-card:first-child { grid-column: auto !important; }
+  .account-actions > .btn,
+  .account-actions .more-wrap { flex: 1 1 100%; }
+}
+
