@@ -1206,44 +1206,7 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-main">
-      <div class="footer-brand">
-        <a href="/" class="brand">
-          <span class="brand-mark" aria-hidden="true">A</span>
-          <span class="brand-copy"><span class="brand-name">AgriBank Texas Regional</span></span>
-        </a>
-        <p>Helping customers and agricultural communities move forward with financial services and support.</p>
-      </div>
-
-      <div class="footer-column">
-        <h3>Banking</h3>
-        <a href="/accounts">Accounts</a>
-        <a href="/transactions">Transactions</a>
-        <a href="/transfer">Transfers</a>
-        <a href="/loans">Loans</a>
-        <a href="/profile">Profile &amp; Settings</a>
-      </div>
-
-      <div class="footer-column">
-        <h3>Help &amp; Information</h3>
-        <a href="#faqs">Frequently Asked Questions</a>
-        <a href="#contact">Contact Support</a>
-        <a href="#ticket">Submit a Ticket</a>
-        <a href="#farming-help">Farming-Specific Help</a>
-        <a href="#resources">Resources</a>
-      </div>
-    </div>
-
-    <div class="container footer-bottom">
-      <p>&copy; <%= new Date().getFullYear() %> AgriBank Texas Regional. All rights reserved.</p>
-      <div class="footer-legal">
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href="/security">Security</a>
-      </div>
-    </div>
-  </footer>
+  
 
 <!-- AgriBank Customer Support Chat -->
 <section class="chat-window" id="chatWindow" aria-label="AgriBank customer support" aria-hidden="true">
@@ -1631,5 +1594,6 @@ ticketForm.addEventListener("submit", async event => {
         if (event.target === tutorialDialog) tutorialDialog.close();
       });
   </script>
+  <%- include('partials/footer') %>
 </body>
 </html>

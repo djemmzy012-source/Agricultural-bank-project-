@@ -1423,16 +1423,7 @@
     </section>
   </main>
 
-  <footer class="page-footer">
-    <div class="footer-inner">
-      <span>&copy; <%= new Date().getFullYear() %> AgriBank Texas</span>
-      <span>
-        <a href="/profile">Profile &amp; settings</a>
-        &nbsp;·&nbsp;
-        <a href="/statements">Statements</a>
-      </span>
-    </div>
-  </footer>
+  
 
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
@@ -1914,5 +1905,6 @@
       window.setInterval(refreshNotifications, 20000);
     })();
   </script>
+  <%- include('partials/footer') %>
 </body>
 </html>

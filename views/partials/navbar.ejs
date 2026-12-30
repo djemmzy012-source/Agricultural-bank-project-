@@ -1,19 +1,19 @@
 <nav class="nav-container" style="background: #fff; padding: 1rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;">
   <div class="container nav">
     <a href="/" class="logo" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #000; font-weight: 800; font-size: 1.2rem;">
-      <div style="background: #144a25; color: white; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">A</div>
+      <img src="/images/agribank-logo.png" alt="AgriBank Texas" style="display:block;width:154px;max-width:42vw;height:auto;object-fit:contain;">
       AgriBank Texas
     </a>
     
     <ul style="list-style: none; display: flex; gap: 24px; align-items: center; margin: 0; padding: 0;">
       
       <!-- LOGGED IN USER LINKS -->
-      <% if (user && user.username) { %>
+      <% if (typeof user !== 'undefined' && user && user.username) { %>
         <li><a href="/dashboard" style="text-decoration: none; color: #374151; font-weight: 700;">Dashboard</a></li>
         <li><a href="/accounts" style="text-decoration: none; color: #374151; font-weight: 500;">Accounts</a></li>
         <li><a href="/transfer" style="text-decoration: none; color: #374151; font-weight: 500;">Transfer</a></li>
         <li><a href="/loans" style="text-decoration: none; color: #374151; font-weight: 500;">Loans</a></li>
-        <li><a href="/login" class="btn btn-outline" style="font-size: 0.9rem;">Help Center</a></li>
+        <li><a href="/help" class="btn btn-outline" style="font-size: 0.9rem;">Help Center</a></li>
         <li><a href="/logout" class="btn btn-primary" style="font-size: 0.9rem;">Logout</a></li>
       
       <!-- GUEST LINKS -->
@@ -21,7 +21,7 @@
         <li><a href="/" style="text-decoration: none; color: #374151; font-weight: 600;">Home</a></li>
         <li><a href="/small-business" style="text-decoration: none; color: #374151; font-weight: 500;">Business</a></li>
         <li><a href="/about" style="text-decoration: none; color: #374151; font-weight: 500;">About Us</a></li>
-        <li><a href="/login" class="btn btn-outline" style="font-size: 0.9rem; margin-left: 10px;">Login</a></li>
+        <li><a href="/login" class="btn btn-outline" style="font-size: 0.9rem; margin-left: 10px;">Sign On</a></li>
         <li><a href="/register" class="btn btn-primary" style="font-size: 0.9rem; margin-left: 10px;">Open Account</a></li>
       <% } %>
       

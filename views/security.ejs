@@ -734,18 +734,7 @@
   <!-- ==========================================
        FOOTER
        ========================================== -->
-  <footer class="footer">
-    <div class="footer-brand">Agri<span>Bank</span></div>
-    <div class="footer-subtitle">Texas Regional • Since 1987</div>
-    <div class="footer-links">
-      <a href="/about">About</a>
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms of Service</a>
-      <a href="/security" style="color:var(--gold);">Security Center</a>
-      <a href="/help">Help & Support</a>
-    </div>
-    <div>© <%= new Date().getFullYear() || 2025 %> AgriBank Texas Regional. Member FDIC. Equal Housing Lender. NMLS# 482910</div>
-  </footer>
+  
 
   <!-- ==========================================
        MOBILE NAV
@@ -907,6 +896,7 @@
     function openArticle(id) { alert('Opening detailed article: ' + id + '\n\n(This would navigate to a knowledge base page.)'); }
   </script>
 
+  <%- include('partials/footer') %>
 </body>
 </html>
 
