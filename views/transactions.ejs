@@ -742,7 +742,7 @@
       const description = String(t.description || '').toLowerCase();
       const amount = Number(t.amount || 0);
 
-      if (t.isDepositRequest) return 'Deposit Request - Rejected';
+      if (t.isDepositRequest) return t.status === 'pending' ? 'Mobile cheque deposit' : 'Mobile cheque deposit declined';
       if (type.includes('transfer')) return amount >= 0 ? 'Transfer Credit' : 'Transfer Debit';
       if (type.includes('deposit')) return 'Deposit Credit';
       if (type.includes('loan') || description.includes('loan disbursement')) return 'Loan Credit';
@@ -797,9 +797,9 @@
 
       <nav class="top-nav" aria-label="Main navigation">
         <a href="/dashboard">Accounts</a>
-        <a href="/transfer">Pay &amp; transfer</a>
-        <a href="/deposits">Collect &amp; deposit</a>
-        <a href="/security">Access &amp; security</a>
+        <a href="/transfer">Transfers &amp; payments</a>
+        <a href="/deposits">Deposit checks</a>
+        <a href="/security">Security</a>
       </nav>
 
       <div class="top-actions">
@@ -814,7 +814,7 @@
     <div class="subnav-inner">
       <a href="/dashboard">Overview</a>
       <a href="/transactions" class="active" aria-current="page">Activity</a>
-      <a href="/accounts">Statements &amp; documents</a>
+      <a href="/statements">Statements</a>
       <a href="/profile">Profile &amp; settings</a>
     </div>
   </nav>
@@ -827,7 +827,7 @@
         <p class="page-subtitle">Review your account activity, search transactions, and export records.</p>
       </div>
 
-      <a href="/transactions/export" class="btn btn-primary">â†“ <span>Export CSV</span></a>
+      <a href="/transactions/export" class="btn btn-primary">↓ <span>Export CSV</span></a>
     </section>
 
     <section class="summary-grid animate" aria-label="Transaction summary">
@@ -874,7 +874,7 @@
                 value="<%= a.id %>"
                 <%= String(filterAcc) === String(a.id) ? 'selected' : '' %>
               >
-                <%= a.name %> (â€¢â€¢â€¢â€¢<%= String(a.number || '').slice(-4) %>)
+                <%= a.name %> (••••<%= String(a.number || '').slice(-4) %>)
               </option>
             <% }) %>
           </select>
@@ -953,6 +953,11 @@
                   <% if (tx.reference || tx.referenceNumber) { %>
                     <span>Ref: <%= tx.reference || tx.referenceNumber %></span>
                   <% } %>
+                  <% if (tx.isDepositRequest) { %>
+                    <span class="badge status-badge <%= tx.status %>">
+                      <%= tx.status === 'pending' ? 'Pending review' : 'Declined' %>
+                    </span>
+                  <% } %>
                 </div>
               </div>
 
@@ -967,7 +972,7 @@
         </div>
       <% } else { %>
         <div class="empty-state">
-          <div class="empty-icon" aria-hidden="true">âŒ•</div>
+          <div class="empty-icon" aria-hidden="true">—</div>
           <h3>No transactions found</h3>
           <p>Try another account, transaction type, or search term.</p>
           <div style="margin-top:15px">
