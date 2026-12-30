@@ -1057,10 +1057,12 @@
 
     <nav class="primary-nav" aria-label="Primary navigation">
       <div class="nav-inner">
+        <a href="/dashboard" class="nav-link">Overview</a>
         <a href="/accounts" class="nav-link">Accounts</a>
-        <a href="/transfer" class="nav-link active" aria-current="page">Transfer</a>
-        <a href="/deposits" class="nav-link">Deposit</a>
-        <a href="/profile" class="nav-link">Security</a>
+        <a href="/transactions" class="nav-link">Activity</a>
+        <a href="/transfer" class="nav-link active" aria-current="page">Transfers &amp; payments</a>
+        <a href="/deposits" class="nav-link">Deposit checks</a>
+        <a href="/loans" class="nav-link">Loans</a>
       </div>
     </nav>
 
@@ -1069,9 +1071,9 @@
         <a href="/dashboard" class="secondary-link">Overview</a>
         <a href="/transactions" class="secondary-link">Activity</a>
         <a href="/transfer" class="secondary-link active" aria-current="page">Transfers</a>
-        <a href="/billpay" class="secondary-link">Bill Pay</a>
-        <a href="/statements" class="secondary-link">Statements &amp; documents</a>
-        <a href="/profile" class="secondary-link">Profile &amp; settings</a>
+        <a href="/billpay" class="secondary-link">Bill payments</a>
+        <a href="/statements" class="secondary-link">Statements</a>
+        <a href="/profile" class="secondary-link">Profile &amp; security</a>
       </div>
     </nav>
   </header>
@@ -1079,7 +1081,7 @@
   <main class="page-wrap">
     <div class="breadcrumbs">
       <a href="/dashboard">Home</a> /
-      <a href="/transfer">Pay &amp; transfer</a> /
+      <a href="/transfer">Transfers &amp; payments</a> /
       Transfer funds
     </div>
 
@@ -1421,7 +1423,7 @@
   <h2 class="form-heading">Authorization Required</h2>
 
   <p class="form-description">
-    Continue only with an authorization code issued through your bank's verified security process.
+    We’ll email a one-time verification code to your registered email address. Enter it below to authorize this transfer.
   </p>
 
   <div
@@ -1450,8 +1452,8 @@
   </div>
 
   <div class="authorization-resend">
-    <span>Need a new code?</span>
-    <a href="#" id="resend-code">Request another code</a>
+    <span>Didn’t receive the code?</span>
+    <a href="#" id="resend-code">Resend verification code</a>
   </div>
 
   <button
@@ -1642,6 +1644,7 @@
         authStep.classList.remove('hidden');
         authCodeInput.value = '';
         authCodeInput.focus();
+        requestAuthorizationCode();
 
         authStep.scrollIntoView({
           behavior: 'smooth',
@@ -1718,12 +1721,10 @@ function showAuthorizationStatus(message, type) {
   authorizationStatus.hidden = false;
 }
 
-resendCodeLink.addEventListener('click', async function(event) {
-  event.preventDefault();
-
+async function requestAuthorizationCode() {
   if (!pendingForm) {
     showAuthorizationStatus(
-      'Please select a transfer form before continuing.',
+      'Please select a transfer before requesting a verification code.',
       'error'
     );
     return;
@@ -1738,40 +1739,41 @@ resendCodeLink.addEventListener('click', async function(event) {
   const formData = new FormData(pendingForm);
 
   resendCodeLink.setAttribute('aria-disabled', 'true');
-  resendCodeLink.textContent = 'Requesting…';
+  resendCodeLink.textContent = 'Sending…';
+  showAuthorizationStatus('Sending a verification code to your registered email address…', 'info');
 
   try {
     const response = await fetch('/transfer/request-code', {
       method: 'POST',
       body: new URLSearchParams(formData),
-      headers: {
-        'Accept': 'application/json'
-      }
+      headers: { 'Accept': 'application/json' }
     });
 
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        result.message || 'Unable to request an authorization code.'
-      );
+      throw new Error(result.message || 'Unable to send the verification code.');
     }
 
     showAuthorizationStatus(
-      result.message ||
-      'The authorization code has been sent to your registered email address.',
+      result.message || 'A verification code has been sent to your registered email address.',
       'success'
     );
   } catch (error) {
     showAuthorizationStatus(
-      error.message ||
-      'Unable to request an authorization code. Please try again.',
+      error.message || 'Unable to send the verification code. Please try again.',
       'error'
     );
   } finally {
     resendCodeLink.removeAttribute('aria-disabled');
     resendCodeLink.textContent = originalText;
   }
+}
+
+resendCodeLink.addEventListener('click', function(event) {
+  event.preventDefault();
+  if (resendCodeLink.getAttribute('aria-disabled') === 'true') return;
+  requestAuthorizationCode();
 });
   </script>
 </body>
