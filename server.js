@@ -797,19 +797,19 @@ function initDB() {
 
   const checking = sqlRun(
     `INSERT INTO accounts (userId, name, type, number, balance, icon)
-     VALUES (?, 'Primary Checking', 'checking', '****4521', 42420.50, 'ðŸ¦')`,
+     VALUES (?, 'Primary Checking', 'checking', '****4521', 42420.50, 'CHK')`,
     [customer.lastID]
   );
 
   const savings = sqlRun(
     `INSERT INTO accounts (userId, name, type, number, balance, icon)
-     VALUES (?, 'Harvest Savings', 'savings', '****8934', 325890.25, 'ðŸ’°')`,
+     VALUES (?, 'Harvest Savings', 'savings', '****8934', 325890.25, 'RSV')`,
     [customer.lastID]
   );
 
   const business = sqlRun(
     `INSERT INTO accounts (userId, name, type, number, balance, icon)
-     VALUES (?, 'Business Operating', 'business', '****2156', 595697.25, 'ðŸ¢')`,
+     VALUES (?, 'Business Operating', 'business', '****2156', 595697.25, 'COM')`,
     [customer.lastID]
   );
 
@@ -837,19 +837,19 @@ function initDB() {
 
   const andrewChecking = sqlRun(
     `INSERT INTO accounts (userId, name, type, number, balance, icon)
-     VALUES (?, 'Personal Checking', 'checking', '****7721', 88945.89, 'ðŸ¦')`,
+     VALUES (?, 'Personal Checking', 'checking', '****7721', 88945.89, 'CHK')`,
     [andrew.lastID]
   );
 
   const andrewSavings = sqlRun(
     `INSERT INTO accounts (userId, name, type, number, balance, icon)
-     VALUES (?, 'High-Yield Reserve', 'savings', '****4492', 275000, 'ðŸ’°')`,
+     VALUES (?, 'High-Yield Reserve', 'savings', '****4492', 275000, 'RSV')`,
     [andrew.lastID]
   );
 
   const andrewBusiness = sqlRun(
     `INSERT INTO accounts (userId, name, type, number, balance, icon)
-     VALUES (?, 'Commercial Operating', 'business', '****9933', 500000, 'ðŸ¢')`,
+     VALUES (?, 'Commercial Operating', 'business', '****9933', 500000, 'COM')`,
     [andrew.lastID]
   );
 
@@ -1298,9 +1298,9 @@ app.post('/register', (req, res) => {
   );
 
   const accountMap = {
-    checking: ['Primary Checking', 'ðŸ¦'],
-    savings: ['Savings Account', 'ðŸ’°'],
-    business: ['Business Operating', 'ðŸ¢']
+    checking: ['Primary Checking', 'CHK'],
+    savings: ['Savings Account', 'RSV'],
+    business: ['Business Operating', 'COM']
   };
 
   const selected = accountMap[accountType] || accountMap.checking;
@@ -1737,30 +1737,32 @@ app.get('/transactions', requireLogin, (req, res) => {
 
   let transactions = getUserTransactions(user.id);
 
-  const rejectedDeposits = sqlAll(
+  // Keep submitted cheque requests visible until an administrator reviews them.
+  // Pending and declined requests are activity records, not credited transactions.
+  const depositRequests = sqlAll(
     `SELECT
        d.id,
        d.reference,
        d.amount,
        d.accountId,
+       d.status,
        d.created_at AS date,
        a.name AS accountName,
        a.number AS rawAccountNumber
      FROM mobile_deposits d
      JOIN accounts a ON a.id = d.accountId
-     WHERE d.userId = ? AND d.status = 'rejected'`,
+     WHERE d.userId = ? AND d.status IN ('pending', 'rejected')`,
     [user.id]
   ).map(d => ({
     ...d,
     type: 'Mobile Deposit Request',
     description: 'Mobile cheque deposit request',
-    status: 'rejected',
     reference: d.reference,
-    accountNumber: '???? ' + String(d.rawAccountNumber || '').slice(-4),
+    accountNumber: '•••• ' + String(d.rawAccountNumber || '').slice(-4),
     isDepositRequest: true
   }));
 
-  transactions = [...transactions, ...rejectedDeposits]
+  transactions = [...transactions, ...depositRequests]
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
   if (accountId) {
