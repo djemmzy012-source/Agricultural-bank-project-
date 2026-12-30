@@ -1051,7 +1051,7 @@
 
     <section class="summary-grid" aria-label="Account summary">
       <article class="summary-card">
-        <div class="summary-label balance-heading">Total available balance <button type="button" class="balance-visibility-toggle" id="balanceVisibilityToggle" aria-pressed="false" aria-label="Hide balances">Hide balances</button></div>
+        <div class="summary-label balance-heading"><span>Total balance</span> <button type="button" class="balance-visibility-toggle" id="balanceVisibilityToggle" aria-pressed="false" aria-label="Hide balances">Hide balances</button></div>
         <div class="summary-number"><span class="balance-private"><%= money(balanceTotal) %></span></div>
         <div class="summary-foot">Across your available accounts</div>
       </article>
@@ -1059,7 +1059,6 @@
       <article class="summary-card">
         <div class="summary-label">Money in this week</div>
         <div class="summary-number"><%= money(depositsTotal) %></div>
-        <div class="summary-foot">This week</div>
       </article>
 
       <article class="summary-card">
