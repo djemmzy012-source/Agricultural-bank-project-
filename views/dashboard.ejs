@@ -983,13 +983,13 @@
       <article class="summary-card">
         <div class="summary-label">Money in this week</div>
         <div class="summary-number"><%= money(depositsTotal) %></div>
-        <div class="summary-foot">Based on information provided by your bank</div>
+        <div class="summary-foot">This week</div>
       </article>
 
       <article class="summary-card">
         <div class="summary-label">Money out this week</div>
         <div class="summary-number"><%= money(withdrawalsTotal) %></div>
-        <div class="summary-foot">Based on information provided by your bank</div>
+        <div class="summary-foot">This week</div>
       </article>
 
       <article class="summary-card">
@@ -1075,15 +1075,6 @@
                     <span>Present balance</span>
                   </div>
 
-                  <div>
-                    <strong><%= money(depositsTotal) %></strong>
-                    <span>Money in this week (overall)</span>
-                  </div>
-
-                  <div>
-                    <strong><%= money(withdrawalsTotal) %></strong>
-                    <span>Money out this week (overall)</span>
-                  </div>
                 </div>
               </article>
             <% }); %>
@@ -1098,7 +1089,7 @@
           <div class="section-heading">
             <div>
               <h2 id="recentActivityTitle">Recent activity</h2>
-              <p>Latest transactions recorded on your account</p>
+              <p>Your latest account activity</p>
             </div>
 
             <a class="section-link" href="/transactions">View all &#x2192;</a>
@@ -1111,7 +1102,6 @@
                   <tr>
                     <th scope="col">Transaction</th>
                     <th scope="col">Date</th>
-                    <th scope="col">Status</th>
                     <th scope="col" style="text-align:right">Amount</th>
                   </tr>
                 </thead>
@@ -1136,10 +1126,6 @@
                         <span style="white-space:nowrap"><%= transactionDate(tx) %></span>
                       </td>
 
-                      <td>
-                        <span class="status-pill"><%= transactionStatus(tx) %></span>
-                      </td>
-
                       <td style="text-align:right">
                         <span class="tx-amount <%= direction %>"><%= transactionAmount(tx) %></span>
                       </td>
@@ -1150,7 +1136,7 @@
             </div>
           <% } else { %>
             <div class="empty-state">
-              No recent transactions are available. Transactions will appear here when your banking system supplies them.
+              No recent activity yet.
             </div>
           <% } %>
         </section>
@@ -1161,14 +1147,6 @@
           <h3>View authorized signers</h3>
           <p>See who can access and manage your accounts.</p>
           <a href="/profile">View details &#x2192;</a>
-        </section>
-
-        <section class="side-card">
-          <h3>Account insights</h3>
-          <p>Quick view of your money this week.</p>
-          <div class="insight-value"><%= money(depositsTotal) %></div>
-          <p>Total money in (week-to-date)</p>
-          <a href="/transactions">Go to activity &#x2192;</a>
         </section>
 
         <section class="side-card">
