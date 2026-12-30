@@ -211,8 +211,8 @@
     .checklist li.done .check-item { background: var(--green-600); border-color: var(--green-600); color: white; }
     .checklist li.done { color: var(--green-700); font-weight: 600; text-decoration: line-through; text-decoration-color: var(--green-300); }
 
-    /* PASSWORD STRENGTH DEMO */
-    .password-demo { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1rem 0; }
+    /* PASSWORD STRENGTH CHECKER */
+    .password-checker { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin: 1rem 0; }
     .password-input-wrap { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
     .password-input-wrap input { flex: 1; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; font-family: inherit; outline: none; }
     .password-input-wrap input:focus { border-color: var(--green-600); }
@@ -610,7 +610,7 @@
           </div>
           <p>Type a password below to test its strength. This runs locally in your browser — <strong>your password is never sent anywhere</strong>.</p>
 
-          <div class="password-demo">
+          <div class="password-checker">
             <div class="password-input-wrap">
               <input type="password" id="pwInput" placeholder="Type a test password..." oninput="testStrength()" autocomplete="off">
             </div>
