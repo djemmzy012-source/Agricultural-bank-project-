@@ -754,7 +754,7 @@ function initDB() {
   // INITIAL SEED DATA
   // ==========================================
 
-  const demoHash = bcrypt.hashSync('Demo@123', 10);
+  const customerHash = bcrypt.hashSync('Demo@123', 10);
   const adminHash = bcrypt.hashSync('Admin@123', 10);
   const andrewHash = bcrypt.hashSync('Andrew2026', 10);
   const now = new Date().toISOString();
@@ -765,7 +765,7 @@ function initDB() {
       address, city, state, zip, isAdmin, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
     [
-      'farmerdemo', demoHash, 'Carter', 'Fields',
+      'farmerdemo', customerHash, 'Carter', 'Fields',
       'carter.fields@example.com', '2019',
       '218 County Road 14', 'Lubbock', 'TX', '79401', now
     ]
@@ -894,7 +894,7 @@ function initDB() {
   const users = sqlAll(`SELECT id FROM users`);
   users.forEach(user => ensureDefaultNotifications(user.id));
 
-  console.log('Database initialized with demo data.');
+  console.log('Database initialized.');
 }
 
 function getUserAccounts(userId) {
