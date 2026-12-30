@@ -699,6 +699,66 @@
       .tx-date { white-space: nowrap; }
     }
 
+  
+    /* Final compact banking header and mobile activity layout. */
+    html, body { max-width: 100%; }
+    @media (max-width: 640px) {
+      body { overflow-x: hidden; }
+      .topbar { padding-left: 12px; padding-right: 12px; }
+      .topbar-inner {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 9px 0;
+      }
+      .brand { min-width: 0; }
+      .top-nav {
+        order: 3;
+        width: 100%;
+        max-width: 100%;
+        gap: 2px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        padding-bottom: 1px;
+      }
+      .top-nav::-webkit-scrollbar { display: none; }
+      .top-nav a { flex: 0 0 auto; font-size: 12px; padding: 7px 9px; }
+      .top-actions { margin-left: auto; gap: 3px; }
+      .top-actions a { font-size: 12px; padding: 6px 7px; }
+      .subnav-inner { max-width: 100%; }
+      .main { width: 100%; max-width: 100%; padding: 18px 12px 32px; }
+      .panel, .summary-grid, .tx-list { width: 100%; min-width: 0; }
+      .tx-row {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 8px 9px;
+        padding: 12px;
+      }
+      .tx-details, .tx-meta { min-width: 0; }
+      .tx-meta { overflow-wrap: anywhere; }
+      .tx-right {
+        grid-column: 2;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        text-align: left;
+      }
+      .tx-amount { white-space: normal; }
+      .tx-date { white-space: normal; text-align: right; }
+      .badge { max-width: 100%; }
+    }
+    @media (max-width: 380px) {
+      .top-actions a { padding-left: 5px; padding-right: 5px; }
+      .tx-row { padding-left: 10px; padding-right: 10px; }
+      .tx-amount { font-size: 13px; }
+      .tx-date { font-size: 11px; }
+    }
+
   </style>
 </head>
 <body>
