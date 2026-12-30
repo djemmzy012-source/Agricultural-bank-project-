@@ -128,12 +128,12 @@ async function isValidDepositImage(filePath) {
   }
 }
 // ==========================================
-// EMAIL NOTIFICATIONS â€” NODEMAILER / GMAIL
+// EMAIL NOTIFICATIONS — NODEMAILER / GMAIL
 // ==========================================
 
 
 /* ==========================================
-   EMAIL NOTIFICATIONS â€” NODEMAILER / BREVO
+   EMAIL NOTIFICATIONS — NODEMAILER / BREVO
 ========================================== */
 
 const smtpPort = Number(process.env.SMTP_PORT || 587);
@@ -420,10 +420,10 @@ function formatMoney(value) {
 }
 
 function formatDate(value) {
-  if (!value) return 'â€”';
+  if (!value) return '—';
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'â€”';
+  if (Number.isNaN(date.getTime())) return '—';
 
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -519,7 +519,7 @@ function ensureDefaultNotifications(userId) {
     );
   });
 }// ==========================================
-// DATABASE INITIALIZATION â€” NON-DESTRUCTIVE
+// DATABASE INITIALIZATION — NON-DESTRUCTIVE
 // ==========================================
 
 function initDB() {
@@ -904,7 +904,7 @@ function getUserAccounts(userId) {
        userId,
        name,
        type,
-       'â€¢â€¢â€¢â€¢ ' || substr(number, -4) AS number,
+       '•••• ' || substr(number, -4) AS number,
        balance,
        icon
      FROM accounts
@@ -919,7 +919,7 @@ function getUserTransactions(userId) {
     `SELECT
        t.*,
        a.name AS accountName,
-       ('â€¢â€¢â€¢â€¢ ' || substr(a.number, -4)) AS accountNumber
+       ('•••• ' || substr(a.number, -4)) AS accountNumber
      FROM transactions t
      LEFT JOIN accounts a ON a.id = t.accountId
      WHERE t.userId = ?
@@ -1470,7 +1470,7 @@ app.get('/dashboard', requireLogin, (req, res) => {
 });
 
 /* ==========================================
-   ACCOUNT DETAILS â€” PROTECTED ACCESS
+   ACCOUNT DETAILS — PROTECTED ACCESS
    Add above app.get('/accounts', ...)
    ========================================== */
 
@@ -2720,8 +2720,8 @@ app.post('/transfer', requireLogin, (req, res) => {
 
       destinationLabel =
         `${recipientName || 'Recipient'}` +
-        `${bankName ? ` â€¢ ${bankName}` : ''}` +
-        `${accountNumber ? ` â€¢ ${accountNumber}` : ''}`;
+        `${bankName ? ` • ${bankName}` : ''}` +
+        `${accountNumber ? ` • ${accountNumber}` : ''}`;
 
       transferLabel =
         transferType === 'international' ? 'International Wire' :
@@ -2759,7 +2759,7 @@ app.post('/transfer', requireLogin, (req, res) => {
 
 void sendAccountEmail(
   user.id,
-  'AgriBank Texas â€” Transfer Request Submitted',
+  'AgriBank Texas — Transfer Request Submitted',
   [
     'Your transfer request has been submitted successfully.',
     'Please allow 3â€“5 business days for processing and delivery, where applicable.',
@@ -2946,7 +2946,7 @@ app.post('/billpay', requireLogin, async (req, res) => {
     emailNotificationSent = Boolean(
       await sendAccountEmail(
         user.id,
-        'AgriBank Texas â€” Bill Payment Activity Recorded',
+        'AgriBank Texas — Bill Payment Activity Recorded',
         [
           'A bill payment activity was recorded in your AgriBank Texas account.',
           '',
@@ -3227,7 +3227,7 @@ app.post(
 
       void sendAccountEmail(
         user.id,
-        'AgriBank Texas â€” Mobile Deposit Submitted',
+        'AgriBank Texas — Mobile Deposit Submitted',
         [
           'Your mobile cheque deposit request has been received.',
           `Reference: ${reference}`,
@@ -3433,7 +3433,7 @@ app.post('/loans/apply', requireLogin, (req, res) => {
   // Send the application-under-review email.
   void sendAccountEmail(
     user.id,
-    'AgriBank Texas â€” Loan Application Under Review',
+    'AgriBank Texas — Loan Application Under Review',
     [
       `Hello ${firstName},`,
       '',
@@ -3499,7 +3499,7 @@ app.get('/admin/loans', requireAdmin, (req, res) => {
   const applications = rows.map(application => {
     const accounts = sqlAll(
       `SELECT id, name, type,
-              'â€¢â€¢â€¢â€¢ ' || substr(number, -4) AS maskedNumber
+              '•••• ' || substr(number, -4) AS maskedNumber
        FROM accounts
        WHERE userId = ?
        ORDER BY id ASC`,
@@ -4188,7 +4188,7 @@ app.post(
 
       void sendAccountEmail(
         deposit.userId,
-        `AgriBank Texas â€” Mobile Deposit ${action === 'approve' ? 'Approved' : 'Declined'}`,
+        `AgriBank Texas — Mobile Deposit ${action === 'approve' ? 'Approved' : 'Declined'}`,
         [
           `Your mobile cheque deposit ${deposit.reference} has been ${newStatus}.`,
           `Amount: ${formatMoney(deposit.amount)}`,
