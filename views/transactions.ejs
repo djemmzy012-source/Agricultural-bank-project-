@@ -889,16 +889,6 @@
           >
         </div>
 
-        <div class="filter-group">
-          <label for="status">Status</label>
-          <select id="status" name="status">
-            <option value="">All statuses</option>
-            <option value="completed" <%= filterStatus === 'completed' ? 'selected' : '' %>>Completed</option>
-            <option value="pending" <%= filterStatus === 'pending' ? 'selected' : '' %>>Pending</option>
-            <option value="failed" <%= filterStatus === 'failed' ? 'selected' : '' %>>Failed</option>
-          </select>
-        </div>
-
         <div class="filter-actions">
           <button type="submit" class="btn btn-primary">Search</button>
           <a href="/transactions" class="btn">Reset</a>
@@ -917,7 +907,7 @@
               Recent activity
             <% } %>
           </h2>
-          <p>Transaction details are shown as provided by your account records.</p>
+          <p>Your account activity, in one place.</p>
         </div>
 
         <span class="count-pill">
@@ -930,7 +920,6 @@
         <div class="tx-list">
           <% txs.forEach(tx => {
             const cls = txClass(tx);
-            const status = String(tx.status || '').toLowerCase();
           %>
             <article class="tx-row">
               <div class="tx-icon <%= cls %>" aria-hidden="true"><%= txIcon(tx) %></div>
@@ -945,12 +934,6 @@
 
                   <% if (tx.accountName) { %>
                     <span><%= tx.accountName %></span>
-                  <% } %>
-
-                  <% if (status) { %>
-                    <span class="status-badge <%= status.replace(/[^a-z0-9_-]/g, '') %>">
-                      <%= tx.status %>
-                    </span>
                   <% } %>
 
                   <% if (tx.reference || tx.referenceNumber) { %>
