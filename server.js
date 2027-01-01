@@ -2298,6 +2298,79 @@ app.get('/transfer', requireLogin, (req, res) => {
     res.status(500).send('Could not load the transfer page.');
   }
 });
+// Secure, account-specific transfer PIN setup. Requires the current account password.
+app.get('/security/transfer-pin', requireLogin, (req, res) => {
+  const record = sqlGet(
+    'SELECT transferPinHash FROM users WHERE id = ?',
+    [req.session.user.id]
+  );
+  res.render('transfer-pin', {
+    user: req.session.user,
+    hasPin: Boolean(record && record.transferPinHash),
+    error: null,
+    success: null
+  });
+});
+
+app.post('/security/transfer-pin', requireLogin, async (req, res) => {
+  const userId = req.session.user.id;
+  const pin = String(req.body.pin || '').trim();
+  const confirmPin = String(req.body.confirmPin || '').trim();
+  const currentPassword = String(req.body.currentPassword || '');
+
+  const renderPinPage = (status, message) => {
+    const record = sqlGet(
+      'SELECT transferPinHash FROM users WHERE id = ?',
+      [userId]
+    );
+    return res.status(status).render('transfer-pin', {
+      user: req.session.user,
+      hasPin: Boolean(record && record.transferPinHash),
+      error: message,
+      success: null
+    });
+  };
+
+  if (!/^\d{6}$/.test(pin)) {
+    return renderPinPage(400, 'Choose a six-digit numeric PIN.');
+  }
+  if (pin !== confirmPin) {
+    return renderPinPage(400, 'The PIN entries do not match.');
+  }
+  if (!currentPassword) {
+    return renderPinPage(400, 'Enter your current account password to confirm this change.');
+  }
+
+  const account = sqlGet(
+    'SELECT id, password FROM users WHERE id = ?',
+    [userId]
+  );
+  if (!account || !bcrypt.compareSync(currentPassword, account.password)) {
+    return renderPinPage(403, 'Your current account password could not be verified.');
+  }
+
+  try {
+    const pinHash = await bcrypt.hash(pin, 12);
+    sqlRun(
+      'UPDATE users SET transferPinHash = ? WHERE id = ?',
+      [pinHash, userId]
+    );
+    const record = sqlGet(
+      'SELECT transferPinHash FROM users WHERE id = ?',
+      [userId]
+    );
+    return res.render('transfer-pin', {
+      user: req.session.user,
+      hasPin: Boolean(record && record.transferPinHash),
+      error: null,
+      success: 'Your transfer security PIN has been saved for this account.'
+    });
+  } catch (error) {
+    console.error('Transfer PIN setup failed:', error.message);
+    return renderPinPage(500, 'We could not save your PIN. Please try again.');
+  }
+});
+
 // Request an email authorization code for a transfer.
 app.post('/transfer/request-code', requireLogin, async (req, res) => {
   const user = req.session.user;
