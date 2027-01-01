@@ -291,96 +291,55 @@ async function sendAccountEmail(userId, subject, message) {
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>${safeSubject}</title>
         </head>
-
-        <body style="margin:0;padding:0;background:#f3f6f3;
+        <body style="margin:0;padding:24px;background:#ffffff;
                      font-family:Arial,Helvetica,sans-serif;color:#26352d;">
-
-          <div style="padding:28px 12px;background:#f3f6f3;">
-            <div style="max-width:600px;margin:0 auto;background:#ffffff;
-                        border:1px solid #e0e7e1;border-radius:12px;
-                        overflow:hidden;">
-
-              <!-- Header -->
-              <div style="background:#174b35;padding:26px 20px;text-align:center;">
-                <img src="cid:agribanklogo"
-                     alt="AgriBank Texas"
-                     width="150"
-                     style="display:block;width:150px;max-width:100%;
-                            height:auto;margin:0 auto 14px;border:0;">
-
-                <div style="color:#ffffff;font-size:22px;font-weight:bold;">
-                  AgriBank Texas
-                </div>
-
-                <div style="color:#e4d29a;font-size:12px;margin-top:6px;
-                            letter-spacing:1px;">
-                  ACCOUNT NOTIFICATION
-                </div>
-              </div>
-
-              <div style="height:4px;background:#c6a64b;"></div>
-
-              <!-- Main message -->
-              <div style="padding:28px 24px;">
-
-                <h1 style="font-size:21px;line-height:1.4;color:#174b35;
-                           margin:0 0 22px;">
-                  ${safeSubject}
-                </h1>
-
-                <p style="font-size:15px;margin:0 0 16px;">
-                  Hello ${safeGreeting},
-                </p>
-
-                <div style="font-size:14px;line-height:1.8;
-                            overflow-wrap:anywhere;white-space:pre-line;
-                            margin:0 0 24px;">
-                  ${safeMessage}
-                </div>
-
-                <!-- Event-specific information -->
-                <div style="background:#fff9e9;border:1px solid #e7d59b;
-                            border-radius:8px;padding:16px;margin:20px 0;">
-
-                  <p style="margin:0 0 8px;color:#174b35;font-size:14px;
-                            font-weight:bold;">
-                    ${safePanelHeading}
-                  </p>
-
-                  <p style="margin:0;font-size:12px;line-height:1.8;
-                            color:#574d32;">
-                    ${safePanelMessage}
-                  </p>
-
-                </div>
-
-                <p style="font-size:12px;line-height:1.7;color:#64736a;
-                          margin:24px 0 0;">
-                  ${safeFooterMessage}
-                </p>
-
-              </div>
-
-              <!-- Footer -->
-              <div style="background:#f7f9f7;border-top:1px solid #e0e7e1;
-                          padding:18px 24px;text-align:center;">
-
-                <p style="margin:0;color:#174b35;font-size:13px;
-                          font-weight:bold;">
-                  AgriBank Texas
-                </p>
-
-                <p style="margin:6px 0 0;color:#7b867e;font-size:11px;
-                          line-height:1.6;">
-                  This is an automated notification. Please do not reply
-                  directly to this email.
-                </p>
-
-              </div>
-
+          <div style="max-width:620px;margin:0 auto;">
+            <div style="margin:0 0 28px;">
+              <img src="cid:agribanklogo" alt="AgriBank Texas" width="132"
+                   style="display:block;width:132px;max-width:100%;height:auto;border:0;margin:0 0 12px;">
+              <p style="margin:0;color:#174b35;font-size:18px;font-weight:bold;">
+                AgriBank Texas
+              </p>
             </div>
-          </div>
 
+            <h1 style="font-size:20px;line-height:1.4;color:#174b35;
+                       font-weight:600;margin:0 0 22px;">
+              ${safeSubject}
+            </h1>
+
+            <p style="font-size:15px;line-height:1.7;margin:0 0 16px;">
+              Hello ${safeGreeting},
+            </p>
+
+            <div style="font-size:14px;line-height:1.8;overflow-wrap:anywhere;
+                        white-space:pre-line;margin:0 0 22px;">
+              ${safeMessage}
+            </div>
+
+            <p style="font-size:14px;line-height:1.7;color:#174b35;
+                      font-weight:bold;margin:0 0 8px;">
+              ${safePanelHeading}
+            </p>
+
+            <p style="font-size:13px;line-height:1.8;color:#26352d;
+                      margin:0 0 22px;">
+              ${safePanelMessage}
+            </p>
+
+            <p style="font-size:12px;line-height:1.7;color:#64736a;
+                      margin:0 0 26px;">
+              ${safeFooterMessage}
+            </p>
+
+            <p style="font-size:14px;line-height:1.7;color:#174b35;
+                      font-weight:bold;margin:0 0 6px;">
+              AgriBank Texas
+            </p>
+            <p style="font-size:11px;line-height:1.6;color:#7b867e;margin:0;">
+              This is an automated notification. Please do not reply
+              directly to this email.
+            </p>
+          </div>
         </body>
         </html>
       `,
