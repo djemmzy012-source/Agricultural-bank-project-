@@ -546,7 +546,7 @@ function initDB() {
   // Apply a requested profile email correction to the specified account.
   const profileEmailUsername = String(process.env.AGRI_PROFILE_EMAIL_USERNAME || '').trim();
   const profileEmail = String(process.env.AGRI_PROFILE_EMAIL || '').trim().toLowerCase();
-  if (profileEmailUsername && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profileEmail)) {
+  if (profileEmailUsername && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail)) {
     const targetUser = sqlGet('SELECT id FROM users WHERE username = ?', [profileEmailUsername]);
     if (targetUser) {
       sqlRun('UPDATE users SET email = ? WHERE id = ?', [profileEmail, targetUser.id]);
