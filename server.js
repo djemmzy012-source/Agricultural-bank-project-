@@ -3901,11 +3901,13 @@ app.get('/profile', requireLogin, (req, res) => {
     [userId]
   );
 
+  const transferPinRecord = sqlGet('SELECT transferPinHash FROM users WHERE id = ?', [userId]);
   res.render('profile', {
     user: req.session.user,
     loginHistory,
     success: null,
     error: null,
+    hasTransferPin: Boolean(transferPinRecord && transferPinRecord.transferPinHash),
     accounts: getUserAccounts(userId)
   });
 });
@@ -3927,6 +3929,7 @@ app.post('/profile', requireLogin, (req, res) => {
       loginHistory,
       success: null,
       error: 'Email is required.',
+      hasTransferPin: Boolean((sqlGet('SELECT transferPinHash FROM users WHERE id = ?', [userId]) || {}).transferPinHash),
       accounts: getUserAccounts(userId)
     });
   }
@@ -3957,6 +3960,7 @@ app.post('/profile', requireLogin, (req, res) => {
     loginHistory,
     success: 'Profile updated successfully.',
     error: null,
+    hasTransferPin: Boolean((sqlGet('SELECT transferPinHash FROM users WHERE id = ?', [userId]) || {}).transferPinHash),
     accounts: getUserAccounts(userId)
   });
 });
