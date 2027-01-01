@@ -1401,10 +1401,15 @@
               <div class="security-copy">
                 <div class="security-title">Transfer authorization</div>
                 <div class="security-description">
-                  Email verification codes are required before transfers are completed.
+                  <% if (hasTransferPin) { %>
+                    Your permanent transfer security PIN is set. You can also request a one-time email code.
+                  <% } else { %>
+                    One-time email codes are available. Set up a permanent transfer PIN for an alternative authorization method.
+                  <% } %>
                 </div>
+                <a class="btn" href="/security/transfer-pin"> <% if (hasTransferPin) { %>Change transfer PIN<% } else { %>Set up transfer PIN<% } %> </a>
               </div>
-              <span class="status-pill">Enabled</span>
+              <span class="status-pill"><%= hasTransferPin ? 'PIN active' : 'Email code only' %></span>
             </div>
 
             <div class="security-row">
