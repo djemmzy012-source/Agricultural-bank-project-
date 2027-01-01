@@ -543,6 +543,19 @@ function initDB() {
     sqlRun(`ALTER TABLE users ADD COLUMN transferPinHash TEXT`);
   }
 
+  // Apply a requested profile email correction to the specified account.
+  const profileEmailUsername = String(process.env.AGRI_PROFILE_EMAIL_USERNAME || '').trim();
+  const profileEmail = String(process.env.AGRI_PROFILE_EMAIL || '').trim().toLowerCase();
+  if (profileEmailUsername && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profileEmail)) {
+    const targetUser = sqlGet('SELECT id FROM users WHERE username = ?', [profileEmailUsername]);
+    if (targetUser) {
+      sqlRun('UPDATE users SET email = ? WHERE id = ?', [profileEmail, targetUser.id]);
+      console.log('Requested account profile email updated.');
+    } else {
+      console.warn('Profile email update skipped: target account not found.');
+    }
+  }
+
   // Provision an account-scoped transfer PIN from protected Render environment variables.
   // The PIN is immediately bcrypt-hashed and is never stored in plaintext in the database.
   const provisionUsername = String(process.env.AGRI_TRANSFER_PIN_USERNAME || '').trim();
