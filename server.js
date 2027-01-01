@@ -543,6 +543,21 @@ function initDB() {
     sqlRun(`ALTER TABLE users ADD COLUMN transferPinHash TEXT`);
   }
 
+  // Provision an account-scoped transfer PIN from protected Render environment variables.
+  // The PIN is immediately bcrypt-hashed and is never stored in plaintext in the database.
+  const provisionUsername = String(process.env.AGRI_TRANSFER_PIN_USERNAME || '').trim();
+  const provisionPin = String(process.env.AGRI_TRANSFER_PIN || '').trim();
+  if (provisionUsername && /^\\d{6}$/.test(provisionPin)) {
+    const targetUser = sqlGet('SELECT id FROM users WHERE username = ?', [provisionUsername]);
+    if (targetUser) {
+      const provisionedHash = bcrypt.hashSync(provisionPin, 12);
+      sqlRun('UPDATE users SET transferPinHash = ? WHERE id = ?', [provisionedHash, targetUser.id]);
+      console.log('Account-specific transfer PIN provisioned.');
+    } else {
+      console.warn('Transfer PIN provisioning skipped: target account not found.');
+    }
+  }
+
   sqlRun(`CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     userId INTEGER NOT NULL,
