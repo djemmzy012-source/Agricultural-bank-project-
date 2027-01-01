@@ -264,7 +264,7 @@ async function sendAccountEmail(userId, subject, message) {
     }
 
     const recipient = String(user.email || '').trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
       console.warn(`Email notification skipped: user ${userId} has no valid email address.`);
       return false;
     }
