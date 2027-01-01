@@ -210,7 +210,13 @@ async function sendAccountEmail(userId, subject, message) {
 
     let footerMessage = 'Application-generated account notification.';
 
-    if (
+    if (subjectLower.includes('new device')) {
+      panelHeading = 'New Device Security Alert';
+      panelMessage =
+        'A sign-in was recorded from a browser or device not previously ' +
+        'recognized on your AgriBank Texas account. If this was not you, ' +
+        'review your account security and contact the application administrator.';
+    } else if (
       subjectLower.includes('sign-in') ||
       subjectLower.includes('sign in') ||
       subjectLower.includes('login')
@@ -225,12 +231,13 @@ async function sendAccountEmail(userId, subject, message) {
       panelHeading = 'Transfer Activity';
       panelMessage =
         'Your transfer activity has been recorded in your AgriBank Texas ' +
-        'account activity. This notification confirm that funds ' +
-        'were sent to an external account or that settlement occurred.';
+        'account. Internal transfers are reflected in your account balances. ' +
+        'External transfers remain subject to processing and settlement by ' +
+        'the receiving institution; this email does not confirm receipt.';
 
       footerMessage =
-        'AgriBank Texas notification. External transfer and settlement ' +
-        'are  confirmed by this email.';
+        'AgriBank Texas banking notification. Review your account activity ' +
+        'for the recorded transfer status.';
     } else if (
       subjectLower.includes('bill payment') ||
       subjectLower.includes('billpay') ||
@@ -238,13 +245,14 @@ async function sendAccountEmail(userId, subject, message) {
     ) {
       panelHeading = 'Bill Payment Activity';
       panelMessage =
-        'Your bill payment activity has been recorded. This notification ' +
-        ' shows that a payment was delivered to the payee or that ' +
-        'external settlement occurred.';
+        'Your bill payment activity has been recorded in your AgriBank Texas ' +
+        'account. This email confirms that the payment request was recorded; ' +
+        'it does not confirm that the payee has received the payment or that ' +
+        'external settlement is complete.';
 
       footerMessage =
-        'AgriBank Texas notification. Payment delivery and external ' +
-        'settlement are  confirmed by this email.';
+        'AgriBank Texas banking notification. Review your account activity ' +
+        'for the current payment status.';
     } else if (
       subjectLower.includes('welcome') ||
       subjectLower.includes('registration')
@@ -1164,6 +1172,21 @@ app.post('/login', (req, res) => {
         loginTime
       ]
     );
+
+    void sendAccountEmail(
+      user.id,
+      'AgriBank Texas - New Device Sign-In Alert',
+      [
+        'A sign-in was recorded from a browser or device not previously recognised on your AgriBank Texas account.',
+        '',
+        `Username: ${user.username}`,
+        `Date and time: ${new Date(loginTime).toLocaleString('en-US')}`,
+        `IP address: ${ipAddress}`,
+        `Device/browser: ${device}`,
+        '',
+        'If this was not you, review your account security and contact the application administrator.'
+      ].join('\\n')
+    );
   }
 
 
@@ -1174,7 +1197,7 @@ app.post('/login', (req, res) => {
     user.id,
     'AgriBank Texas - Successful Sign-In',
     [
-      'A successful sign-in was recorded for your AgriBank Texas  account.',
+      'A successful sign-in was recorded for your AgriBank Texas account.',
       '',
       `Username: ${user.username}`,
       `Date and time: ${new Date(loginTime).toLocaleString('en-US')}`,
@@ -2696,10 +2719,15 @@ app.post('/transfer', requireLogin, (req, res) => {
     sqlRun(
       `INSERT INTO notifications
        (userId, title, message, type, isRead, created_at)
-       VALUES (?, 'Transfer Completed', ?, 'transfer', 0, ?)`,
+       VALUES (?, ?, ?, 'transfer', 0, ?)`,
       [
         user.id,
-        `${transferLabel} of ${formatMoney(amt)} has been completed.`,
+        transferType === 'internal'
+          ? 'Internal Transfer Completed'
+          : 'External Transfer Request Recorded',
+        transferType === 'internal'
+          ? `${formatMoney(amt)} was transferred from ${source.name} to ${target.name}.`
+          : `${transferLabel} request for ${formatMoney(amt)} was recorded. External processing and settlement are not confirmed by this notification.`,
         now
       ]
     );
@@ -2708,10 +2736,10 @@ app.post('/transfer', requireLogin, (req, res) => {
 
 void sendAccountEmail(
   user.id,
-  'AgriBank Texas — Transfer Request Submitted',
+  'AgriBank Texas — Transfer Activity Recorded',
   [
-    'Your transfer request has been submitted successfully.',
-    'Please allow 3â€“5 business days for processing and delivery, where applicable.',
+    'Your transfer activity has been recorded in your AgriBank Texas account.',
+    'External transfers remain subject to processing and settlement by the receiving institution.',
     '',
     `Transfer type: ${transferLabel}`,
     `Amount: ${formatMoney(amt)}`,
@@ -2907,7 +2935,7 @@ app.post('/billpay', requireLogin, async (req, res) => {
           `Date and time: ${new Date(now).toLocaleString('en-US')}`,
           '',
           'Your bill payment request has been recorded.',
-          'Please allow 3â€“5 business days for processing and delivery.'
+          'Please allow 3–5 business days for processing, where applicable.'
         ].join('\n')
       )
     );
