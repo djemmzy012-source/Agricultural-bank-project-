@@ -1424,7 +1424,7 @@
   <h2 class="form-heading">Authorization Required</h2>
 
   <p class="form-description">
-    We’ll email a one-time verification code to your registered email address. Enter it below to authorize this transfer.
+    Enter your six-digit transfer security PIN below. If you have not set up a PIN, you can request a one-time authorization code by email.
   </p>
 
   <div
@@ -1437,14 +1437,14 @@
 
   <div class="form-group">
     <label class="form-label" for="auth-code">
-      Authorization Code
+      Transfer PIN / Authorization Code
     </label>
 
     <input
       id="auth-code"
       type="password"
       class="form-input authorization-code-input"
-      placeholder="Enter your authorization code"
+      placeholder="Enter your six-digit PIN or email code"
       maxlength="12"
       autocomplete="one-time-code"
       inputmode="numeric"
@@ -1453,8 +1453,8 @@
   </div>
 
   <div class="authorization-resend">
-    <span>Didn’t receive the code?</span>
-    <a href="#" id="resend-code">Resend verification code</a>
+    <span>Need a one-time email code instead?</span>
+    <a href="#" id="resend-code">Send email authorization code</a>
   </div>
 
   <button
@@ -1462,7 +1462,7 @@
     class="btn-submit authorization-submit"
     id="confirm-transfer-btn"
   >
-    Submit for Verification →
+    Authorize Transfer →
   </button>
 
   <button
@@ -1474,7 +1474,8 @@
   </button>
 
   <p id="authorization-help" class="form-footnote">
-    Never share your password or security PIN with another person.\n    <a href="/security/transfer-pin" class="security-pin-link">Set up or change your transfer PIN</a>
+    Never share your password or security PIN with another person.
+    <a href="/security/transfer-pin" class="security-pin-link">Set up or change your transfer PIN</a>
   </p>
 
   <div class="authorization-security">
