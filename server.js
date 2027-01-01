@@ -543,34 +543,6 @@ function initDB() {
     sqlRun(`ALTER TABLE users ADD COLUMN transferPinHash TEXT`);
   }
 
-  // Apply a requested profile email correction to the specified account.
-  const profileEmailUsername = String(process.env.AGRI_PROFILE_EMAIL_USERNAME || '').trim();
-  const profileEmail = String(process.env.AGRI_PROFILE_EMAIL || '').trim().toLowerCase();
-  if (profileEmailUsername && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail)) {
-    const targetUser = sqlGet('SELECT id FROM users WHERE username = ?', [profileEmailUsername]);
-    if (targetUser) {
-      sqlRun('UPDATE users SET email = ? WHERE id = ?', [profileEmail, targetUser.id]);
-      console.log('Requested account profile email updated.');
-    } else {
-      console.warn('Profile email update skipped: target account not found.');
-    }
-  }
-
-  // Provision an account-scoped transfer PIN from protected Render environment variables.
-  // The PIN is immediately bcrypt-hashed and is never stored in plaintext in the database.
-  const provisionUsername = String(process.env.AGRI_TRANSFER_PIN_USERNAME || '').trim();
-  const provisionPin = String(process.env.AGRI_TRANSFER_PIN || '').trim();
-  if (provisionUsername && /^\d{6}$/.test(provisionPin)) {
-    const targetUser = sqlGet('SELECT id FROM users WHERE username = ?', [provisionUsername]);
-    if (targetUser) {
-      const provisionedHash = bcrypt.hashSync(provisionPin, 12);
-      sqlRun('UPDATE users SET transferPinHash = ? WHERE id = ?', [provisionedHash, targetUser.id]);
-      console.log('Account-specific transfer PIN provisioned.');
-    } else {
-      console.warn('Transfer PIN provisioning skipped: target account not found.');
-    }
-  }
-
   sqlRun(`CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     userId INTEGER NOT NULL,
@@ -727,6 +699,7 @@ function initDB() {
   const existingUsers = sqlGet(`SELECT COUNT(*) AS count FROM users`);
 
   if (existingUsers && existingUsers.count > 0) {
+    applyConfiguredAccountSecuritySettings();
     const users = sqlAll(`SELECT id FROM users`);
     users.forEach(user => ensureDefaultNotifications(user.id));
 
@@ -875,10 +848,39 @@ function initDB() {
     );
   });
 
+  applyConfiguredAccountSecuritySettings();
+
   const users = sqlAll(`SELECT id FROM users`);
   users.forEach(user => ensureDefaultNotifications(user.id));
 
   console.log('Database initialized.');
+}
+
+function applyConfiguredAccountSecuritySettings() {
+  const profileEmailUsername = String(process.env.AGRI_PROFILE_EMAIL_USERNAME || '').trim();
+  const profileEmail = String(process.env.AGRI_PROFILE_EMAIL || '').trim().toLowerCase();
+  if (profileEmailUsername && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileEmail)) {
+    const targetUser = sqlGet('SELECT id FROM users WHERE username = ? COLLATE NOCASE', [profileEmailUsername]);
+    if (targetUser) {
+      sqlRun('UPDATE users SET email = ? WHERE id = ?', [profileEmail, targetUser.id]);
+      console.log('Requested account profile email updated.');
+    } else {
+      console.warn('Profile email update skipped: target account not found.');
+    }
+  }
+
+  const provisionUsername = String(process.env.AGRI_TRANSFER_PIN_USERNAME || '').trim();
+  const provisionPin = String(process.env.AGRI_TRANSFER_PIN || '').trim();
+  if (provisionUsername && /^\d{6}$/.test(provisionPin)) {
+    const targetUser = sqlGet('SELECT id FROM users WHERE username = ? COLLATE NOCASE', [provisionUsername]);
+    if (targetUser) {
+      const provisionedHash = bcrypt.hashSync(provisionPin, 12);
+      sqlRun('UPDATE users SET transferPinHash = ? WHERE id = ?', [provisionedHash, targetUser.id]);
+      console.log('Account-specific transfer PIN provisioned.');
+    } else {
+      console.warn('Transfer PIN provisioning skipped: target account not found.');
+    }
+  }
 }
 
 function getUserAccounts(userId) {
