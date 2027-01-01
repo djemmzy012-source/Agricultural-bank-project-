@@ -1185,7 +1185,7 @@ app.post('/login', (req, res) => {
         `Device/browser: ${device}`,
         '',
         'If this was not you, review your account security and contact the application administrator.'
-      ].join('\\n')
+      ].join('\n')
     );
   }
 
