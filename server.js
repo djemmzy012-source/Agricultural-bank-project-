@@ -136,25 +136,9 @@ async function isValidDepositImage(filePath) {
    EMAIL NOTIFICATIONS — NODEMAILER / BREVO
 ========================================== */
 
-const smtpPort = Number(process.env.SMTP_PORT || 587);
-
-const notificationTransporter =
-  process.env.SMTP_HOST &&
-  process.env.SMTP_USER &&
-  process.env.SMTP_PASS
-    ? nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: smtpPort,
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS
-        }
-      })
-    : null;
-
-const notificationFrom =
-  process.env.EMAIL_FROM || 'AgriBank Texas Notifications';
+// Resend HTTPS API — works on Render's free plan (outbound HTTPS/443).
+const resendApiKey = process.env.RESEND_API_KEY || '';
+const notificationFrom = process.env.RESEND_FROM || '';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -168,9 +152,9 @@ function escapeHtml(value) {
 
 async function sendAccountEmail(userId, subject, message) {
   try {
-    if (!notificationTransporter) {
-      console.warn(
-        'Email notification skipped: SMTP settings are incomplete.'
+    if (!resendApiKey || !notificationFrom) {
+      console.error(
+        'Email notification failed: RESEND_API_KEY or RESEND_FROM is not configured.'
       );
       return false;
     }
@@ -285,13 +269,28 @@ async function sendAccountEmail(userId, subject, message) {
       'AgriBank Texas Notifications'
     ].join('\n');
 
-    await notificationTransporter.sendMail({
-      from: notificationFrom,
-      to: recipient,
-      subject,
-      text: plainText,
+    const logoPath = path.join(__dirname, 'public', 'images', 'agribank-logo.png');
+    const attachments = fs.existsSync(logoPath)
+      ? [{
+          filename: 'agribank-logo.png',
+          content: fs.readFileSync(logoPath).toString('base64'),
+          content_id: 'agribanklogo',
+          content_type: 'image/png'
+        }]
+      : [];
 
-      html: `
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: notificationFrom,
+        to: [recipient],
+        subject,
+        text: plainText,
+        html: `
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -352,19 +351,19 @@ async function sendAccountEmail(userId, subject, message) {
         </html>
       `,
 
-      attachments: [
-        {
-          filename: 'agribank-logo.png',
-          path: path.join(
-            __dirname,
-            'public',
-            'images',
-            'agribank-logo.png'
-          ),
-          cid: 'agribanklogo'
-        }
-      ]
+`,
+        attachments
+      })
     });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = result.message || result.name || `HTTP ${response.status}`;
+      console.error('Resend email delivery failed:', detail);
+      return false;
+    }
+
+    console.log(`Resend accepted email for user ${userId}: ${subject} (id: ${result.id || 'n/a'})`);
 
     console.log(
       `Email notification sent for user ${userId}: ${subject}`
