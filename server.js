@@ -547,7 +547,7 @@ function initDB() {
   // The PIN is immediately bcrypt-hashed and is never stored in plaintext in the database.
   const provisionUsername = String(process.env.AGRI_TRANSFER_PIN_USERNAME || '').trim();
   const provisionPin = String(process.env.AGRI_TRANSFER_PIN || '').trim();
-  if (provisionUsername && /^\\d{6}$/.test(provisionPin)) {
+  if (provisionUsername && /^\d{6}$/.test(provisionPin)) {
     const targetUser = sqlGet('SELECT id FROM users WHERE username = ?', [provisionUsername]);
     if (targetUser) {
       const provisionedHash = bcrypt.hashSync(provisionPin, 12);
