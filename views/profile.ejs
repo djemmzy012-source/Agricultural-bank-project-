@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Profile &amp; Settings | AgriBank</title>
+  <title>Profile &amp; Settings | AgriBank Texas</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 
@@ -921,6 +921,7 @@
       .stat-value { font-size:15px; }
     }
   </style>
+  <link rel="stylesheet" href="/css/banking-redesign.css">
 </head>
 
 <%
@@ -983,11 +984,11 @@
   <header class="bank-header">
     <div class="topbar">
       <div class="header-inner">
-        <a class="brand" href="/dashboard" aria-label="AgriBank home">
+        <a class="brand" href="/dashboard" aria-label="AgriBank Texas home">
           <img
             class="brand-logo"
             src="/images/agribank-logo.png"
-            alt="AgriBank"
+            alt="AgriBank Texas"
           >
         </a>
 
@@ -1003,21 +1004,23 @@
       </div>
     </div>
 
-    <nav class="primary-nav" aria-label="Main navigation">
-      <div class="nav-inner">
-        <a href="/accounts" class="nav-link">Accounts</a>
-        <a href="/transfer" class="nav-link">Pay &amp; transfer</a>
-        <a href="/deposits" class="nav-link">Collect &amp; deposit</a>
-        <a href="/profile" class="nav-link active">Access &amp; security</a>
-      </div>
-    </nav>
+    <nav class="primary-nav" aria-label="Main banking navigation">
+    <div class="nav-inner">
+      <a href="/dashboard" class="nav-link">Overview</a>
+      <a href="/accounts" class="nav-link">Accounts</a>
+      <a href="/transactions" class="nav-link">Activity</a>
+      <a href="/transfer" class="nav-link">Transfers &amp; payments</a>
+      <a href="/deposits" class="nav-link">Deposit checks</a>
+      <a href="/loans" class="nav-link">Loans</a>
+    </div>
+  </nav>
 
     <nav class="secondary-nav" aria-label="Account navigation">
       <div class="secondary-inner">
         <a href="/dashboard" class="secondary-link">Overview</a>
         <a href="/transactions" class="secondary-link">Activity</a>
-        <a href="/statements" class="secondary-link">Statements &amp; documents</a>
-        <a href="/profile" class="secondary-link active">Profile &amp; settings</a>
+        <a href="/statements" class="secondary-link">Statements</a>
+        <a href="/profile" class="secondary-link active">Profile &amp; security</a>
       </div>
     </nav>
   </header>
@@ -1026,9 +1029,9 @@
     <div class="breadcrumbs">
       <a href="/dashboard">Home</a>
       <span>/</span>
-      <a href="/profile">Access &amp; security</a>
+      <a href="/profile">Security</a>
       <span>/</span>
-      <span>Profile &amp; settings</span>
+      <span>Profile &amp; security</span>
     </div>
 
     <div class="page-heading">
@@ -1037,7 +1040,7 @@
         <h1>Profile &amp; Settings</h1>
         <p class="page-description">
           Review personal information, identity details, linked accounts, security settings,
-          and communication preferences for your AgriBank profile.
+          and communication preferences for your AgriBank Texas profile.
         </p>
       </div>
 
@@ -1398,10 +1401,15 @@
               <div class="security-copy">
                 <div class="security-title">Transfer authorization</div>
                 <div class="security-description">
-                  Email verification codes are required before transfers are completed.
+                  <% if (hasTransferPin) { %>
+                    Your permanent transfer security PIN is set. You can also request a one-time email code.
+                  <% } else { %>
+                    One-time email codes are available. Set up a permanent transfer PIN for an alternative authorization method.
+                  <% } %>
                 </div>
+                <a class="btn" href="/security/transfer-pin"> <% if (hasTransferPin) { %>Change transfer PIN<% } else { %>Set up transfer PIN<% } %> </a>
               </div>
-              <span class="status-pill">Enabled</span>
+              <span class="status-pill"><%= hasTransferPin ? 'PIN active' : 'Email code only' %></span>
             </div>
 
             <div class="security-row">
@@ -1568,12 +1576,7 @@
     </div>
   </main>
 
-  <footer class="bank-footer">
-    <div class="footer-inner">
-      <span class="footer-brand">AgriBank</span>
-      <span>Account services · Transfers · Customer support</span>
-    </div>
-  </footer>
+  
 
   <script>
     function confirmSignOut(event) {
@@ -1585,5 +1588,6 @@
       return true;
     }
   </script>
+  <%- include('partials/footer') %>
 </body>
 </html>
