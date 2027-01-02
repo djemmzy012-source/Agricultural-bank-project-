@@ -1535,7 +1535,7 @@ app.post('/accounts/send-routing-code', requireLogin, async (req, res) => {
       );
     }
 
-    if (!notificationTransporter) {
+    if (!gmailApiConfigured()) {
       return respond(503, 'Email delivery is not configured.');
     }
 
@@ -2472,7 +2472,7 @@ app.post('/transfer/request-code', requireLogin, async (req, res) => {
       return respond(400, 'No registered email address was found for your account.');
     }
 
-    if (!notificationTransporter) {
+    if (!gmailApiConfigured()) {
       return respond(503, 'Email delivery is not configured.');
     }
 
