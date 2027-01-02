@@ -1,7 +1,7 @@
 {
   "name": "mybankproject",
   "version": "1.0.0",
-  "description": "Agricultural Bank - Serving Texas Farms Since 1900",
+  "description": "Agricultural Bank",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
