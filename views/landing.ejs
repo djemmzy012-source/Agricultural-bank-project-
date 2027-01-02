@@ -774,43 +774,6 @@
   <section class="hero-section">
     <div class="hero-inner">
 
-      <!-- Login -->
-      <div class="login-card">
-        <% if (typeof user !== 'undefined' && user) { %>
-          <h2>Welcome back</h2>
-          <p class="sub">You are signed in to AgriBank.</p>
-          <a class="btn btn-green" href="/dashboard" style="width:100%;margin-bottom:10px;">Go to My Account</a>
-          <a class="btn btn-outline" href="/logout" style="width:100%;">Sign Out</a>
-        <% } else { %>
-          <h2>Good afternoon</h2>
-          <p class="sub">Sign on to manage your accounts.</p>
-          <form action="/login" method="POST">
-            <div class="field">
-              <label>Username</label>
-              <input type="text" name="username" placeholder="Enter username" required autocomplete="username">
-            </div>
-            <div class="field">
-              <label>Password</label>
-              <input type="password" name="password" placeholder="Enter password" required autocomplete="current-password">
-            </div>
-            <div class="login-options">
-              <label class="remember">
-                <input type="checkbox" name="remember"> Save username
-              </label>
-              <a class="forgot" href="/help">Forgot username or password?</a>
-            </div>
-            <div class="login-actions">
-              <button type="submit" class="btn btn-green">Sign On</button>
-              <a href="/register" class="btn btn-outline">Enroll</a>
-            </div>
-          </form>
-          <div class="login-footer">
-            <a href="/help">Need help signing on?</a><br>
-            <a href="/security">Security Center</a>
-          </div>
-        <% } %>
-      </div>
-
       <!-- Promo with bank background -->
       <div class="promo-side">
         <div class="promo-content">
