@@ -154,7 +154,7 @@ const notificationTransporter =
     : null;
 
 const notificationFrom =
-  process.env.EMAIL_FROM || 'AgriBank Texas Notifications';
+  process.env.EMAIL_FROM || 'AgriBank Notifications';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -204,7 +204,7 @@ async function sendAccountEmail(userId, subject, message) {
 
     let panelHeading = 'Account Activity';
     let panelMessage =
-      'An activity was recorded on your AgriBank Texas account. ' +
+      'An activity was recorded on your AgriBank account. ' +
       'Review the details above and contact the application administrator ' +
       'if you do not recognize it.';
 
@@ -217,19 +217,19 @@ async function sendAccountEmail(userId, subject, message) {
     ) {
       panelHeading = 'Security Alert';
       panelMessage =
-        'A successful sign-in to your AgriBank Texas account was recorded. ' +
+        'A successful sign-in to your AgriBank account was recorded. ' +
         'If this was you, no action is needed. If you do not recognize this ' +
         'activity, review your account security and contact the application ' +
         'administrator.';
     } else if (subjectLower.includes('transfer')) {
       panelHeading = 'Transfer Activity';
       panelMessage =
-        'Your transfer activity has been recorded in your AgriBank Texas ' +
+        'Your transfer activity has been recorded in your AgriBank ' +
         'account activity. This notification confirm that funds ' +
         'were sent to an external account or that settlement occurred.';
 
       footerMessage =
-        'AgriBank Texas notification. External transfer and settlement ' +
+        'AgriBank notification. External transfer and settlement ' +
         'are  confirmed by this email.';
     } else if (
       subjectLower.includes('bill payment') ||
@@ -243,13 +243,13 @@ async function sendAccountEmail(userId, subject, message) {
         'external settlement occurred.';
 
       footerMessage =
-        'AgriBank Texas notification. Payment delivery and external ' +
+        'AgriBank notification. Payment delivery and external ' +
         'settlement are  confirmed by this email.';
     } else if (
       subjectLower.includes('welcome') ||
       subjectLower.includes('registration')
     ) {
-      panelHeading = 'Welcome to AgriBank Texas';
+      panelHeading = 'Welcome to AgriBank';
       panelMessage =
         'Your account profile has been created. You can now sign in using ' +
         'your registered credentials.';
@@ -274,7 +274,7 @@ async function sendAccountEmail(userId, subject, message) {
       '',
       footerMessage,
       '',
-      'AgriBank Texas Notifications'
+      'AgriBank Notifications'
     ].join('\n');
 
     await notificationTransporter.sendMail({
@@ -303,13 +303,13 @@ async function sendAccountEmail(userId, subject, message) {
               <!-- Header -->
               <div style="background:#174b35;padding:26px 20px;text-align:center;">
                 <img src="cid:agribanklogo"
-                     alt="AgriBank Texas"
+                     alt="AgriBank"
                      width="150"
                      style="display:block;width:150px;max-width:100%;
                             height:auto;margin:0 auto 14px;border:0;">
 
                 <div style="color:#ffffff;font-size:22px;font-weight:bold;">
-                  AgriBank Texas
+                  AgriBank
                 </div>
 
                 <div style="color:#e4d29a;font-size:12px;margin-top:6px;
@@ -367,7 +367,7 @@ async function sendAccountEmail(userId, subject, message) {
 
                 <p style="margin:0;color:#174b35;font-size:13px;
                           font-weight:bold;">
-                  AgriBank Texas
+                  AgriBank
                 </p>
 
                 <p style="margin:6px 0 0;color:#7b867e;font-size:11px;
@@ -1223,9 +1223,9 @@ app.post('/login', (req, res) => {
 
   void sendAccountEmail(
     user.id,
-    'AgriBank Texas - Successful Sign-In',
+    'AgriBank - Successful Sign-In',
     [
-      'A successful sign-in was recorded for your AgriBank Texas  account.',
+      'A successful sign-in was recorded for your AgriBank  account.',
       '',
       `Username: ${user.username}`,
       `Date and time: ${new Date(loginTime).toLocaleString('en-US')}`,
@@ -1584,7 +1584,7 @@ app.post('/accounts/send-routing-code', requireLogin, async (req, res) => {
       userId,
       'Routing Number Verification Code',
       [
-        'Your AgriBank Texas routing-number verification code is:',
+        'Your AgriBank routing-number verification code is:',
         '',
         code,
         '',
@@ -1960,7 +1960,7 @@ app.get('/statements/pdf', requireLogin, (req, res) => {
     doc.fillColor('#FFFFFF')
       .font('Helvetica-Bold')
       .fontSize(22)
-      .text('AgriBank Texas', 105, 31);
+      .text('AgriBank', 105, 31);
 
     doc.fillColor('#E8EFEA')
       .font('Helvetica')
@@ -1991,7 +1991,7 @@ app.get('/statements/pdf', requireLogin, (req, res) => {
         .font('Helvetica')
         .fontSize(7)
         .text(
-              'Electronically generated official statement Â· AgriBank Texas Â· Retain for your records.',
+              'Electronically generated official statement Â· AgriBank Â· Retain for your records.',
           left, y, { width: width - 65 }
         );
 
@@ -2082,7 +2082,7 @@ app.get('/statements/pdf', requireLogin, (req, res) => {
       { width: width - 135 }
     );
 
-    // Official AgriBank Texas ink stamp
+    // Official AgriBank ink stamp
   doc.save();
 
   const stampAngle = -14 * Math.PI / 180;
@@ -2307,7 +2307,7 @@ app.get('/statements/documents', requireLogin, (req, res) => {
   const accounts = getUserAccounts(req.session.user.id);
 
   const bankDetails = {
-    name: 'AgriBank Texas',
+    name: 'AgriBank',
     routingNumber: '',
     mailingAddress: ''
   };
@@ -2757,7 +2757,7 @@ app.post('/transfer', requireLogin, (req, res) => {
 
 void sendAccountEmail(
   user.id,
-  'AgriBank Texas â€” Transfer Request Submitted',
+  'AgriBank â€” Transfer Request Submitted',
   [
     'Your transfer request has been submitted successfully.',
     'Please allow 3â€“5 business days for processing and delivery, where applicable.',
@@ -2944,9 +2944,9 @@ app.post('/billpay', requireLogin, async (req, res) => {
     emailNotificationSent = Boolean(
       await sendAccountEmail(
         user.id,
-        'AgriBank Texas â€” Bill Payment Activity Recorded',
+        'AgriBank â€” Bill Payment Activity Recorded',
         [
-          'A bill payment activity was recorded in your AgriBank Texas account.',
+          'A bill payment activity was recorded in your AgriBank account.',
           '',
           `Confirmation reference: ${billPaymentReference}`,
           `Payee: ${payeeName}`,
@@ -3225,7 +3225,7 @@ app.post(
 
       void sendAccountEmail(
         user.id,
-        'AgriBank Texas â€” Mobile Deposit Submitted',
+        'AgriBank â€” Mobile Deposit Submitted',
         [
           'Your mobile cheque deposit request has been received.',
           `Reference: ${reference}`,
@@ -3431,7 +3431,7 @@ app.post('/loans/apply', requireLogin, (req, res) => {
   // Send the application-under-review email.
   void sendAccountEmail(
     user.id,
-    'AgriBank Texas â€” Loan Application Under Review',
+    'AgriBank â€” Loan Application Under Review',
     [
       `Hello ${firstName},`,
       '',
@@ -3447,7 +3447,7 @@ app.post('/loans/apply', requireLogin, (req, res) => {
       'If approved, funding instructions will follow.',
       'No funds are deposited until approval is completed.',
       '',
-      'Thank you for applying with AgriBank Texas.',
+      'Thank you for applying with AgriBank.',
       '',
       'Your file is currently under review by our underwriting department.'
     ].join('\n')
@@ -3581,7 +3581,7 @@ app.post('/admin/loans/:id/approve', requireAdmin, (req, res) => {
 
   void sendAccountEmail(
     appRow.userId,
-    'AgriBank Texas - Loan Inquiry Approved',
+    'AgriBank - Loan Inquiry Approved',
     [
       `Your ${appRow.productType} inquiry has been approved.`,
       `Approved amount: ${formatMoney(appRow.amount)}`,
@@ -3643,7 +3643,7 @@ app.post('/admin/loans/:id/reject', requireAdmin, (req, res) => {
 
   void sendAccountEmail(
     appRow.userId,
-    'AgriBank Texas - Loan Inquiry Update',
+    'AgriBank - Loan Inquiry Update',
     [
       `Your ${appRow.productType} inquiry was not approved at this time.`,
       adminNote ? `Administrator note: ${adminNote}` : '',
@@ -3773,7 +3773,7 @@ app.post('/admin/loans/:id/disburse', requireAdmin, (req, res) => {
 
     void sendAccountEmail(
       appRow.userId,
-      'AgriBank Texas - Loan Disbursement',
+      'AgriBank - Loan Disbursement',
       [
         `Your approved ${appRow.productType} loan has been credited.`,
         `Amount: ${formatMoney(amount)}`,
@@ -4186,7 +4186,7 @@ app.post(
 
       void sendAccountEmail(
         deposit.userId,
-        `AgriBank Texas â€” Mobile Deposit ${action === 'approve' ? 'Approved' : 'Declined'}`,
+        `AgriBank â€” Mobile Deposit ${action === 'approve' ? 'Approved' : 'Declined'}`,
         [
           `Your mobile cheque deposit ${deposit.reference} has been ${newStatus}.`,
           `Amount: ${formatMoney(deposit.amount)}`,
@@ -4249,7 +4249,7 @@ try {
   initDB();
 
   app.listen(PORT, HOST, () => {
-    console.log(`AgriBank Texas running on http://${HOST}:${PORT}`);
+    console.log(`AgriBank running on http://${HOST}:${PORT}`);
   });
 } catch (err) {
   console.error('Failed to initialize the database:', err);
