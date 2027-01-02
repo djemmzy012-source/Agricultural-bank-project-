@@ -1925,7 +1925,7 @@ app.get('/statements/pdf', requireLogin, (req, res) => {
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader(
     'Content-Disposition',
-    'attachment; filename="AgriBank-Texas-Account-Statement.pdf"'
+    'attachment; filename="AgriBank-Account-Statement.pdf"'
   );
 
   doc.pipe(res);
@@ -2111,7 +2111,7 @@ app.get('/statements/pdf', requireLogin, (req, res) => {
     .opacity(0.95)
     .font('Helvetica-Bold')
     .fontSize(7)
-    .text('AGRIBANK TEXAS', -48, -14, {
+    .text('AGRIBANK', -48, -14, {
       width: 96,
       align: 'center'
     });
