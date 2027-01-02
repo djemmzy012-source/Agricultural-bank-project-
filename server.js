@@ -1737,30 +1737,32 @@ app.get('/transactions', requireLogin, (req, res) => {
 
   let transactions = getUserTransactions(user.id);
 
-  const rejectedDeposits = sqlAll(
+  // Keep submitted cheque requests visible until an administrator reviews them.
+  // Pending and declined requests are activity records, not credited transactions.
+  const depositRequests = sqlAll(
     `SELECT
        d.id,
        d.reference,
        d.amount,
        d.accountId,
+       d.status,
        d.created_at AS date,
        a.name AS accountName,
        a.number AS rawAccountNumber
      FROM mobile_deposits d
      JOIN accounts a ON a.id = d.accountId
-     WHERE d.userId = ? AND d.status = 'rejected'`,
+     WHERE d.userId = ? AND d.status IN ('pending', 'rejected')`,
     [user.id]
   ).map(d => ({
     ...d,
     type: 'Mobile Deposit Request',
     description: 'Mobile cheque deposit request',
-    status: 'rejected',
     reference: d.reference,
-    accountNumber: '???? ' + String(d.rawAccountNumber || '').slice(-4),
+    accountNumber: '•••• ' + String(d.rawAccountNumber || '').slice(-4),
     isDepositRequest: true
   }));
 
-  transactions = [...transactions, ...rejectedDeposits]
+  transactions = [...transactions, ...depositRequests]
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
   if (accountId) {
@@ -2336,6 +2338,80 @@ app.get('/transfer', requireLogin, (req, res) => {
   }
 });
 // Request an email authorization code for a transfer.
+// Secure, account-specific transfer PIN setup. Requires the current account password.
+app.get('/security/transfer-pin', requireLogin, (req, res) => {
+  const record = sqlGet(
+    'SELECT transferPinHash FROM users WHERE id = ?',
+    [req.session.user.id]
+  );
+  res.render('transfer-pin', {
+    user: req.session.user,
+    hasPin: Boolean(record && record.transferPinHash),
+    error: null,
+    success: null
+  });
+});
+
+app.post('/security/transfer-pin', requireLogin, async (req, res) => {
+  const userId = req.session.user.id;
+  const pin = String(req.body.pin || '').trim();
+  const confirmPin = String(req.body.confirmPin || '').trim();
+  const currentPassword = String(req.body.currentPassword || '');
+
+  const renderPinPage = (status, message) => {
+    const record = sqlGet(
+      'SELECT transferPinHash FROM users WHERE id = ?',
+      [userId]
+    );
+    return res.status(status).render('transfer-pin', {
+      user: req.session.user,
+      hasPin: Boolean(record && record.transferPinHash),
+      error: message,
+      success: null
+    });
+  };
+
+  if (!/^\d{6}$/.test(pin)) {
+    return renderPinPage(400, 'Choose a six-digit numeric PIN.');
+  }
+  if (pin !== confirmPin) {
+    return renderPinPage(400, 'The PIN entries do not match.');
+  }
+  if (!currentPassword) {
+    return renderPinPage(400, 'Enter your current account password to confirm this change.');
+  }
+
+  const account = sqlGet(
+    'SELECT id, password FROM users WHERE id = ?',
+    [userId]
+  );
+  if (!account || !bcrypt.compareSync(currentPassword, account.password)) {
+    return renderPinPage(403, 'Your current account password could not be verified.');
+  }
+
+  try {
+    const pinHash = await bcrypt.hash(pin, 12);
+    sqlRun(
+      'UPDATE users SET transferPinHash = ? WHERE id = ?',
+      [pinHash, userId]
+    );
+    const record = sqlGet(
+      'SELECT transferPinHash FROM users WHERE id = ?',
+      [userId]
+    );
+    return res.render('transfer-pin', {
+      user: req.session.user,
+      hasPin: Boolean(record && record.transferPinHash),
+      error: null,
+      success: 'Your transfer security PIN has been saved for this account.'
+    });
+  } catch (error) {
+    console.error('Transfer PIN setup failed:', error.message);
+    return renderPinPage(500, 'We could not save your PIN. Please try again.');
+  }
+});
+
+
 app.post('/transfer/request-code', requireLogin, async (req, res) => {
   const user = req.session.user;
 
@@ -3830,11 +3906,13 @@ app.get('/profile', requireLogin, (req, res) => {
     [userId]
   );
 
+  const transferPinRecord = sqlGet('SELECT transferPinHash FROM users WHERE id = ?', [userId]);
   res.render('profile', {
     user: req.session.user,
     loginHistory,
     success: null,
     error: null,
+    hasTransferPin: Boolean(transferPinRecord && transferPinRecord.transferPinHash),
     accounts: getUserAccounts(userId)
   });
 });
@@ -3856,6 +3934,7 @@ app.post('/profile', requireLogin, (req, res) => {
       loginHistory,
       success: null,
       error: 'Email is required.',
+      hasTransferPin: Boolean((sqlGet('SELECT transferPinHash FROM users WHERE id = ?', [userId]) || {}).transferPinHash),
       accounts: getUserAccounts(userId)
     });
   }
@@ -3886,6 +3965,7 @@ app.post('/profile', requireLogin, (req, res) => {
     loginHistory,
     success: 'Profile updated successfully.',
     error: null,
+    hasTransferPin: Boolean((sqlGet('SELECT transferPinHash FROM users WHERE id = ?', [userId]) || {}).transferPinHash),
     accounts: getUserAccounts(userId)
   });
 });
