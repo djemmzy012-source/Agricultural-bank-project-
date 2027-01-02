@@ -158,7 +158,86 @@
       font-size: 22px;
       color: var(--green);
       cursor: pointer;
+      padding: 8px;
+      line-height: 1;
     }
+
+    /* Mobile slide-out navigation */
+    .mobile-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,.48);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .22s ease, visibility .22s ease;
+    }
+    .mobile-drawer {
+      position: fixed;
+      z-index: 201;
+      top: 0;
+      right: 0;
+      width: min(86vw, 360px);
+      height: 100vh;
+      height: 100dvh;
+      padding: max(22px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      color: white;
+      background: var(--green-dark);
+      box-shadow: -12px 0 32px rgba(0,0,0,.22);
+      transform: translateX(105%);
+      visibility: hidden;
+      transition: transform .25s ease, visibility .25s ease;
+    }
+    .mobile-drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+    .mobile-drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+    .drawer-head img {
+      width: 155px;
+      max-width: 75%;
+      height: auto;
+    }
+    .drawer-close {
+      border: 0;
+      background: transparent;
+      color: white;
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .mobile-drawer nav a {
+      display: block;
+      padding: 13px 2px;
+      color: rgba(255,255,255,.94);
+      font-size: 16px;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .mobile-drawer nav a:hover { color: #e2ca8d; }
+    .drawer-section-label {
+      margin: 22px 0 5px;
+      color: #d9bd78;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    body.drawer-open { overflow: hidden; }
 
     /* Secondary nav */
     .secondary-nav {
@@ -563,6 +642,19 @@
         grid-template-columns: 1fr 1fr;
       }
     }
+    @media (max-width: 900px) {
+      .top-bar,
+      .secondary-nav { display: none; }
+      .header-inner {
+        padding: 12px 18px;
+        gap: 12px;
+      }
+      .header-inner > div:first-child { gap: 8px !important; }
+      .header-actions { margin-left: auto; }
+      .header-actions > a.btn-green { display: none; }
+      .header-actions .btn { padding: 8px 12px; }
+      .brand-logo { width: 150px; }
+    }
     @media (max-width: 600px) {
       .offer-inner,
       .product-grid {
@@ -580,8 +672,11 @@
         font-size: 12px;
       }
       .brand-logo {
-        width: 145px;
+        width: 132px;
       }
+      .header-inner { padding: 10px 12px; }
+      .mobile-menu-btn { font-size: 25px; }
+      .header-actions .btn-outline { white-space: nowrap; }
     }
   </style>
 </head>
@@ -634,6 +729,31 @@
       </div>
     </div>
   </header>
+
+  <div class="mobile-drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true" aria-label="Mobile navigation">
+    <div class="drawer-head">
+      <img src="/images/agribank-logo.png" alt="AgriBank">
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="Close navigation">×</button>
+    </div>
+    <nav>
+      <a href="/">Personal</a>
+      <a href="/small-business">Business Banking</a>
+      <a href="/commercial-farming">Commercial Farming</a>
+      <a href="/loans">Loans</a>
+      <a href="/about">About Us</a>
+      <div class="drawer-section-label">Products &amp; services</div>
+      <a href="/promo-checking">Checking</a>
+      <a href="/register">Savings &amp; CDs</a>
+      <a href="/credit-cards">Credit Cards</a>
+      <a href="/loans">Personal &amp; Home Loans</a>
+      <a href="/deposits">Deposits</a>
+      <a href="/transfer">Transfers</a>
+      <a href="/billpay">Bill Pay</a>
+      <a href="/locations">ATMs / Locations</a>
+      <a href="/help">Help Center</a>
+    </nav>
+  </aside>
 
   <!-- Secondary nav -->
   <div class="secondary-nav">
@@ -835,5 +955,36 @@
     </div>
   </footer>
 
+  <script>
+    (() => {
+      const drawer = document.getElementById('mobileDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const openButton = document.getElementById('menuToggle');
+      const closeButton = document.getElementById('drawerClose');
+
+      if (!drawer || !backdrop || !openButton || !closeButton) return;
+
+      const setDrawerOpen = (isOpen) => {
+        drawer.classList.toggle('open', isOpen);
+        backdrop.classList.toggle('open', isOpen);
+        document.body.classList.toggle('drawer-open', isOpen);
+        drawer.setAttribute('aria-hidden', String(!isOpen));
+        openButton.setAttribute('aria-expanded', String(isOpen));
+      };
+
+      openButton.setAttribute('aria-controls', 'mobileDrawer');
+      openButton.setAttribute('aria-expanded', 'false');
+      openButton.setAttribute('aria-label', 'Open navigation');
+      openButton.addEventListener('click', () => setDrawerOpen(true));
+      closeButton.addEventListener('click', () => setDrawerOpen(false));
+      backdrop.addEventListener('click', () => setDrawerOpen(false));
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setDrawerOpen(false));
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setDrawerOpen(false);
+      });
+    })();
+  </script>
 </body>
 </html>
