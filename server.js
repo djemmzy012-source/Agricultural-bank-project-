@@ -128,33 +128,18 @@ async function isValidDepositImage(filePath) {
   }
 }
 // ==========================================
-// EMAIL NOTIFICATIONS â€” NODEMAILER / GMAIL
+// EMAIL NOTIFICATIONS — GMAIL API (HTTPS)
 // ==========================================
 
-
-/* ==========================================
-   EMAIL NOTIFICATIONS â€” NODEMAILER / BREVO
-========================================== */
-
-const smtpPort = Number(process.env.SMTP_PORT || 587);
-
-const notificationTransporter =
-  process.env.SMTP_HOST &&
-  process.env.SMTP_USER &&
-  process.env.SMTP_PASS
-    ? nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: smtpPort,
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS
-        }
-      })
-    : null;
-
-const notificationFrom =
-  process.env.EMAIL_FROM || 'AgriBank Notifications';
+// Gmail API uses OAuth 2.0 over HTTPS, so it works on Render's Free plan.
+// Required Render variables: GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET,
+// GMAIL_REFRESH_TOKEN, and GMAIL_SENDER_EMAIL.
+const gmailApiConfigured = () => Boolean(
+  process.env.GMAIL_CLIENT_ID &&
+  process.env.GMAIL_CLIENT_SECRET &&
+  process.env.GMAIL_REFRESH_TOKEN &&
+  process.env.GMAIL_SENDER_EMAIL
+);
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -166,11 +151,102 @@ function escapeHtml(value) {
   })[char]);
 }
 
+function encodeMimeHeader(value) {
+  return '=?UTF-8?B?' + Buffer.from(String(value || ''), 'utf8').toString('base64') + '?=';
+}
+
+async function getGmailAccessToken() {
+  if (!gmailApiConfigured()) {
+    throw new Error('Gmail API OAuth credentials are not configured.');
+  }
+
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: process.env.GMAIL_CLIENT_ID,
+      client_secret: process.env.GMAIL_CLIENT_SECRET,
+      refresh_token: process.env.GMAIL_REFRESH_TOKEN,
+      grant_type: 'refresh_token'
+    })
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.access_token) {
+    const detail = result.error_description || result.error || `HTTP ${response.status}`;
+    throw new Error(`Gmail OAuth token request failed: ${detail}`);
+  }
+
+  return result.access_token;
+}
+
+async function sendGmailMessage({ to, subject, text, html, attachments = [] }) {
+  const accessToken = await getGmailAccessToken();
+  const sender = String(process.env.GMAIL_SENDER_EMAIL || '').trim();
+  const mixedBoundary = 'agribank_mixed_' + crypto.randomBytes(12).toString('hex');
+  const alternativeBoundary = 'agribank_alt_' + crypto.randomBytes(12).toString('hex');
+
+  const mimeParts = [
+    'MIME-Version: 1.0',
+    `From: ${encodeMimeHeader('AgriBank Texas')} <${sender}>`,
+    `To: ${to}`,
+    `Subject: ${encodeMimeHeader(subject)}`,
+    `Content-Type: multipart/related; boundary="${mixedBoundary}"`,
+    '',
+    `--${mixedBoundary}`,
+    `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`,
+    '',
+    `--${alternativeBoundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(text, 'utf8').toString('base64'),
+    `--${alternativeBoundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(html, 'utf8').toString('base64'),
+    `--${alternativeBoundary}--`
+  ];
+
+  for (const attachment of attachments) {
+    mimeParts.push(
+      `--${mixedBoundary}`,
+      `Content-Type: ${attachment.contentType}; name="${attachment.filename}"`,
+      'Content-Transfer-Encoding: base64',
+      `Content-Disposition: inline; filename="${attachment.filename}"`,
+      `Content-ID: <${attachment.contentId}>`,
+      '',
+      attachment.content
+    );
+  }
+
+  mimeParts.push(`--${mixedBoundary}--`, '');
+  const raw = Buffer.from(mimeParts.join('\r\n'), 'utf8').toString('base64url');
+
+  const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ raw })
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = result.error?.message || result.error?.status || `HTTP ${response.status}`;
+    throw new Error(`Gmail API send failed: ${detail}`);
+  }
+
+  return result;
+}
+
 async function sendAccountEmail(userId, subject, message) {
   try {
-    if (!notificationTransporter) {
-      console.warn(
-        'Email notification skipped: SMTP settings are incomplete.'
+    if (!gmailApiConfigured()) {
+      console.error(
+        'Email notification failed: Gmail API OAuth credentials are not configured.'
       );
       return false;
     }
@@ -183,80 +259,42 @@ async function sendAccountEmail(userId, subject, message) {
     );
 
     if (!user) {
-      console.warn(
-        `Email notification skipped: user ${userId} was not found.`
-      );
+      console.warn(`Email notification skipped: user ${userId} was not found.`);
       return false;
     }
 
-    // Send the notification to the email saved on the user's profile.
     const recipient = String(user.email || '').trim();
-
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
-      console.warn(
-        `Email notification skipped: user ${userId} has no valid email address.`
-      );
+      console.warn(`Email notification skipped: user ${userId} has no valid email address.`);
       return false;
     }
 
-    // Choose the appropriate heading and explanation for this event.
     const subjectLower = String(subject || '').toLowerCase();
-
     let panelHeading = 'Account Activity';
     let panelMessage =
-      'An activity was recorded on your AgriBank account. ' +
-      'Review the details above and contact the application administrator ' +
-      'if you do not recognize it.';
-
+      'An activity was recorded on your AgriBank Texas account. Review the details above and contact the application administrator if you do not recognize it.';
     let footerMessage = 'Application-generated account notification.';
 
-    if (
-      subjectLower.includes('sign-in') ||
-      subjectLower.includes('sign in') ||
-      subjectLower.includes('login')
-    ) {
+    if (subjectLower.includes('new device')) {
+      panelHeading = 'New Device Security Alert';
+      panelMessage = 'A sign-in was recorded from a browser or device not previously recognized on your AgriBank Texas account. If this was not you, review your account security and contact the application administrator.';
+    } else if (subjectLower.includes('sign-in') || subjectLower.includes('sign in') || subjectLower.includes('login')) {
       panelHeading = 'Security Alert';
-      panelMessage =
-        'A successful sign-in to your AgriBank account was recorded. ' +
-        'If this was you, no action is needed. If you do not recognize this ' +
-        'activity, review your account security and contact the application ' +
-        'administrator.';
+      panelMessage = 'A successful sign-in to your AgriBank Texas account was recorded. If this was you, no action is needed. If you do not recognize this activity, review your account security and contact the application administrator.';
     } else if (subjectLower.includes('transfer')) {
       panelHeading = 'Transfer Activity';
-      panelMessage =
-        'Your transfer activity has been recorded in your AgriBank ' +
-        'account activity. This notification confirm that funds ' +
-        'were sent to an external account or that settlement occurred.';
-
-      footerMessage =
-        'AgriBank notification. External transfer and settlement ' +
-        'are  confirmed by this email.';
-    } else if (
-      subjectLower.includes('bill payment') ||
-      subjectLower.includes('billpay') ||
-      subjectLower.includes('bill pay')
-    ) {
+      panelMessage = 'Your transfer activity has been recorded in your AgriBank Texas account. Internal transfers are reflected in your account balances. External transfers remain subject to processing and settlement by the receiving institution; this email does not confirm receipt.';
+      footerMessage = 'AgriBank Texas banking notification. Review your account activity for the recorded transfer status.';
+    } else if (subjectLower.includes('bill payment') || subjectLower.includes('billpay') || subjectLower.includes('bill pay')) {
       panelHeading = 'Bill Payment Activity';
-      panelMessage =
-        'Your bill payment activity has been recorded. This notification ' +
-        ' shows that a payment was delivered to the payee or that ' +
-        'external settlement occurred.';
-
-      footerMessage =
-        'AgriBank notification. Payment delivery and external ' +
-        'settlement are  confirmed by this email.';
-    } else if (
-      subjectLower.includes('welcome') ||
-      subjectLower.includes('registration')
-    ) {
-      panelHeading = 'Welcome to AgriBank';
-      panelMessage =
-        'Your account profile has been created. You can now sign in using ' +
-        'your registered credentials.';
+      panelMessage = 'Your bill payment activity has been recorded in your AgriBank Texas account. This email confirms that the payment request was recorded; it does not confirm that the payee has received the payment or that external settlement is complete.';
+      footerMessage = 'AgriBank Texas banking notification. Review your account activity for the current payment status.';
+    } else if (subjectLower.includes('welcome') || subjectLower.includes('registration')) {
+      panelHeading = 'Welcome to AgriBank Texas';
+      panelMessage = 'Your account profile has been created. You can now sign in using your registered credentials.';
     }
 
     const greeting = user.firstName || user.username || 'Customer';
-
     const safeGreeting = escapeHtml(greeting);
     const safeSubject = escapeHtml(subject);
     const safeMessage = escapeHtml(message);
@@ -274,143 +312,61 @@ async function sendAccountEmail(userId, subject, message) {
       '',
       footerMessage,
       '',
-      'AgriBank Notifications'
+      'AgriBank Texas Notifications'
     ].join('\n');
 
-    await notificationTransporter.sendMail({
-      from: notificationFrom,
+    const html = `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>${safeSubject}</title>
+      </head>
+      <body style="margin:0;padding:24px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#26352d;">
+        <div style="max-width:620px;margin:0 auto;">
+          <div style="margin:0 0 28px;">
+            <img src="cid:agribanklogo" alt="AgriBank Texas" width="132" style="display:block;width:132px;max-width:100%;height:auto;border:0;margin:0 0 12px;">
+            <p style="margin:0;color:#174b35;font-size:18px;font-weight:bold;">AgriBank Texas</p>
+          </div>
+          <h1 style="font-size:20px;line-height:1.4;color:#174b35;font-weight:600;margin:0 0 22px;">${safeSubject}</h1>
+          <p style="font-size:15px;line-height:1.7;margin:0 0 16px;">Hello ${safeGreeting},</p>
+          <div style="font-size:14px;line-height:1.8;overflow-wrap:anywhere;white-space:pre-line;margin:0 0 22px;">${safeMessage}</div>
+          <p style="font-size:14px;line-height:1.7;color:#174b35;font-weight:bold;margin:0 0 8px;">${safePanelHeading}</p>
+          <p style="font-size:13px;line-height:1.8;color:#26352d;margin:0 0 22px;">${safePanelMessage}</p>
+          <p style="font-size:12px;line-height:1.7;color:#64736a;margin:0 0 26px;">${safeFooterMessage}</p>
+          <p style="font-size:14px;line-height:1.7;color:#174b35;font-weight:bold;margin:0 0 6px;">AgriBank Texas</p>
+          <p style="font-size:11px;line-height:1.6;color:#7b867e;margin:0;">This is an automated notification. Please do not reply directly to this email.</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const logoPath = path.join(__dirname, 'public', 'images', 'agribank-logo.png');
+    const attachments = fs.existsSync(logoPath)
+      ? [{
+          filename: 'agribank-logo.png',
+          content: fs.readFileSync(logoPath).toString('base64'),
+          contentId: 'agribanklogo',
+          contentType: 'image/png'
+        }]
+      : [];
+
+    const result = await sendGmailMessage({
       to: recipient,
       subject,
       text: plainText,
-
-      html: `
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>${safeSubject}</title>
-        </head>
-
-        <body style="margin:0;padding:0;background:#f3f6f3;
-                     font-family:Arial,Helvetica,sans-serif;color:#26352d;">
-
-          <div style="padding:28px 12px;background:#f3f6f3;">
-            <div style="max-width:600px;margin:0 auto;background:#ffffff;
-                        border:1px solid #e0e7e1;border-radius:12px;
-                        overflow:hidden;">
-
-              <!-- Header -->
-              <div style="background:#174b35;padding:26px 20px;text-align:center;">
-                <img src="cid:agribanklogo"
-                     alt="AgriBank"
-                     width="150"
-                     style="display:block;width:150px;max-width:100%;
-                            height:auto;margin:0 auto 14px;border:0;">
-
-                <div style="color:#ffffff;font-size:22px;font-weight:bold;">
-                  AgriBank
-                </div>
-
-                <div style="color:#e4d29a;font-size:12px;margin-top:6px;
-                            letter-spacing:1px;">
-                  ACCOUNT NOTIFICATION
-                </div>
-              </div>
-
-              <div style="height:4px;background:#c6a64b;"></div>
-
-              <!-- Main message -->
-              <div style="padding:28px 24px;">
-
-                <h1 style="font-size:21px;line-height:1.4;color:#174b35;
-                           margin:0 0 22px;">
-                  ${safeSubject}
-                </h1>
-
-                <p style="font-size:15px;margin:0 0 16px;">
-                  Hello ${safeGreeting},
-                </p>
-
-                <div style="font-size:14px;line-height:1.8;
-                            overflow-wrap:anywhere;white-space:pre-line;
-                            margin:0 0 24px;">
-                  ${safeMessage}
-                </div>
-
-                <!-- Event-specific information -->
-                <div style="background:#fff9e9;border:1px solid #e7d59b;
-                            border-radius:8px;padding:16px;margin:20px 0;">
-
-                  <p style="margin:0 0 8px;color:#174b35;font-size:14px;
-                            font-weight:bold;">
-                    ${safePanelHeading}
-                  </p>
-
-                  <p style="margin:0;font-size:12px;line-height:1.8;
-                            color:#574d32;">
-                    ${safePanelMessage}
-                  </p>
-
-                </div>
-
-                <p style="font-size:12px;line-height:1.7;color:#64736a;
-                          margin:24px 0 0;">
-                  ${safeFooterMessage}
-                </p>
-
-              </div>
-
-              <!-- Footer -->
-              <div style="background:#f7f9f7;border-top:1px solid #e0e7e1;
-                          padding:18px 24px;text-align:center;">
-
-                <p style="margin:0;color:#174b35;font-size:13px;
-                          font-weight:bold;">
-                  AgriBank
-                </p>
-
-                <p style="margin:6px 0 0;color:#7b867e;font-size:11px;
-                          line-height:1.6;">
-                  This is an automated notification. Please do not reply
-                  directly to this email.
-                </p>
-
-              </div>
-
-            </div>
-          </div>
-
-        </body>
-        </html>
-      `,
-
-      attachments: [
-        {
-          filename: 'agribank-logo.png',
-          path: path.join(
-            __dirname,
-            'public',
-            'images',
-            'agribank-logo.png'
-          ),
-          cid: 'agribanklogo'
-        }
-      ]
+      html,
+      attachments
     });
 
-    console.log(
-      `Email notification sent for user ${userId}: ${subject}`
-    );
-
+    console.log(`Gmail API accepted email for user ${userId}: ${subject} (id: ${result.id || 'n/a'})`);
     return true;
   } catch (error) {
-    // Email failure must not crash or undo an application action.
     console.error('Email notification failed:', error.message);
     return false;
   }
 }
-
 
 function formatMoney(value) {
   return `$${Number(value || 0).toLocaleString('en-US', {
@@ -420,10 +376,10 @@ function formatMoney(value) {
 }
 
 function formatDate(value) {
-  if (!value) return 'â€”';
+  if (!value) return '—';
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'â€”';
+  if (Number.isNaN(date.getTime())) return '—';
 
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
