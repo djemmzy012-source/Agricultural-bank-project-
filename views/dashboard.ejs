@@ -849,7 +849,136 @@
       .tx-amount { font-size: 12px; }
     }
 
+  
+    /* Refined mobile-first account overview */
+    .brand-logo { filter: brightness(0) invert(1); }
+    .summary-grid { grid-template-columns: minmax(0,1.45fr) repeat(2,minmax(0,1fr)); gap:12px; }
+    .summary-card:first-child { background:linear-gradient(135deg,#0c3f24,#145c35); color:#fff; border-color:#0c3f24; padding:20px 22px; }
+    .summary-card:first-child .summary-label,.summary-card:first-child .summary-foot { color:rgba(255,255,255,.8); }
+    .summary-card:first-child .summary-number { font-size:clamp(26px,3vw,34px); }
+    .summary-card:first-child .balance-visibility-toggle { color:#fff; border-color:rgba(255,255,255,.45); }
+    .summary-card:last-child { display:none; }
+    .accounts-header .total-balance { display:none; }
+    .balance-meta { display:none; }
+    .account-top { align-items:center; margin-bottom:8px; }
+    .account-actions { gap:8px; }
+    .account-actions .btn { min-height:34px; }
+    .more-toggle { display:none; }
+    .account-actions .more-wrap { display:none; }
+    .account-actions .btn-green::after { content:''; }
+    .account-actions .btn-outline { display:inline-flex; }
+    @media (max-width:640px) {
+      .topbar { min-height:58px; }
+      .topbar-inner { flex-wrap:nowrap; }
+      .top-nav { display:none; }
+      .top-actions { gap:12px; }
+      .subnav-inner { display:flex; overflow-x:auto; scrollbar-width:none; white-space:nowrap; }
+      .subnav-inner::-webkit-scrollbar { display:none; }
+      .subnav a { flex:0 0 auto; white-space:nowrap; padding:12px 13px 10px; font-size:13px; }
+      .summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:16px; }
+      .summary-card:first-child { grid-column:1 / -1; padding:19px 17px; border-radius:12px; }
+      .summary-card:not(:first-child) { padding:13px 12px; border-radius:9px; }
+      .summary-card:not(:first-child) .summary-number { font-size:19px; }
+      .summary-card:not(:first-child) .summary-label { font-size:12px; }
+      .summary-card:not(:first-child) .summary-foot { font-size:11px; }
+      .account-top { flex-direction:row; align-items:center; flex-wrap:wrap; }
+      .account-actions { width:auto; margin-left:auto; flex-wrap:nowrap; }
+      .account-actions .btn { padding:0 10px; font-size:12px; }
+      .balance-main { font-size:25px; margin-top:6px; }
+      .balance-label { margin-bottom:0; }
+    }
+    @media (max-width:380px) {
+      .summary-card:first-child .summary-number { font-size:27px; }
+      .account-actions .btn { padding:0 8px; }
+    }
+
+  
+    /* Traditional bank overview: balanced account summary and a restrained support rail. */
+    html body .summary-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    html body .summary-card:first-child {
+      background: #ffffff !important;
+      color: var(--ink) !important;
+      border-color: var(--border) !important;
+      padding: 17px 18px !important;
+    }
+    html body .summary-card:first-child .summary-label,
+    html body .summary-card:first-child .summary-foot {
+      color: var(--muted) !important;
+    }
+    html body .summary-card:first-child .summary-number {
+      color: var(--green) !important;
+      font-size: 24px !important;
+    }
+    html body .summary-card:first-child .balance-visibility-toggle {
+      color: var(--green) !important;
+      border-color: #cbd5ce !important;
+    }
+    html body .summary-card:last-child { display: block !important; }
+    html body .dashboard-grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 285px !important;
+      gap: 22px !important;
+      align-items: start !important;
+    }
+    html body .dashboard-grid > .sidebar {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+      margin: 0 !important;
+      min-width: 0;
+    }
+    html body .sidebar .side-card {
+      border-radius: 5px !important;
+      padding: 16px !important;
+    }
+    html body .summary-card,
+    html body .accounts-card,
+    html body .activity-card,
+    html body .side-card {
+      box-shadow: none !important;
+    }
+    html body .account-actions .more-wrap { display: block !important; }
+    html body .account-actions .more-toggle { display: inline-flex !important; }
+    @media (max-width: 900px) {
+      html body .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 18px !important;
+      }
+      html body .dashboard-grid > .sidebar {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        margin-top: 18px !important;
+      }
+      html body .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (max-width: 600px) {
+      html body .dashboard-grid > .sidebar {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      html body .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+      }
+      html body .summary-card:first-child {
+        grid-column: 1 / -1;
+        padding: 17px 15px !important;
+      }
+      html body .summary-card:first-child .summary-number {
+        font-size: 25px !important;
+      }
+      html body .account-actions {
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+      }
+    }
+
   </style>
+  <link rel="stylesheet" href="/css/banking-redesign.css">
 </head>
 
 <%
@@ -964,11 +1093,12 @@
       </a>
 
       <nav class="top-nav" aria-label="Main banking navigation">
-        <a href="/dashboard" class="active" aria-current="page">Accounts</a>
-        <a href="/transfer">Pay &amp; Transfer</a>
-        <a href="/deposits">Deposit</a>
+        <a href="/dashboard" class="active" aria-current="page">Overview</a>
+        <a href="/accounts">Accounts</a>
+        <a href="/transactions">Activity</a>
+        <a href="/transfer">Transfers &amp; payments</a>
+        <a href="/deposits">Deposit checks</a>
         <a href="/loans">Loans</a>
-        <a href="/security">Security</a>
       </nav>
 
       <div class="top-actions">
@@ -983,7 +1113,7 @@
     <div class="subnav-inner">
       <a href="/dashboard" class="active" aria-current="page">Overview</a>
       <a href="/transactions">Activity</a>
-      <a href="/statements">Statements &amp; documents</a>
+      <a href="/statements">Statements</a>
       <a href="/profile">Profile &amp; settings</a>
     </div>
   </nav>
@@ -1006,7 +1136,7 @@
 
     <section class="summary-grid" aria-label="Account summary">
       <article class="summary-card">
-        <div class="summary-label balance-heading">Total available balance <button type="button" class="balance-visibility-toggle" id="balanceVisibilityToggle" aria-pressed="false" aria-label="Hide balances">Hide balances</button></div>
+        <div class="summary-label balance-heading"><span>Total balance</span> <button type="button" class="balance-visibility-toggle" id="balanceVisibilityToggle" aria-pressed="false" aria-label="Hide balances">Hide balances</button></div>
         <div class="summary-number"><span class="balance-private"><%= money(balanceTotal) %></span></div>
         <div class="summary-foot">Across your available accounts</div>
       </article>
@@ -1014,7 +1144,6 @@
       <article class="summary-card">
         <div class="summary-label">Money in this week</div>
         <div class="summary-number"><%= money(depositsTotal) %></div>
-        <div class="summary-foot">This week</div>
       </article>
 
       <article class="summary-card">
@@ -1070,7 +1199,8 @@
                   </div>
 
                   <div class="account-actions">
-                    <a href="/transfer" class="btn btn-green">Transfer money</a>
+                    <a href="/transfer" class="btn btn-green">Transfer</a>
+                    <a href="/accounts" class="btn btn-outline">Details</a>
 
                     <div class="more-wrap">
                       <button
@@ -1085,11 +1215,11 @@
 
                       <div class="more-menu" id="more-menu-<%= index %>" hidden>
                         <a href="/accounts">Account details</a>
-                        <a href="/statements">Statements &amp; documents</a>
+                        <a href="/statements">Statements</a>
                         <a href="/transactions">Transfer activity</a>
                         <div class="menu-divider" role="separator"></div>
                         <a href="/loans">Loans</a>
-                        <a href="/security">Access &amp; security</a>
+                        <a href="/security">Security</a>
                         <a href="/profile">Profile &amp; settings</a>
                         <a href="/help">Help &amp; support</a>
                       </div>
@@ -1187,7 +1317,7 @@
           <div class="quick-actions">
             <a class="quick-action" href="/transfer">
               <span class="quick-icon" aria-hidden="true">&#x21C4;</span>
-              <span>Pay &amp; Transfer</span>
+              <span>Transfers &amp; payments</span>
             </a>
 
             <a class="quick-action" href="/deposits">
@@ -1401,6 +1531,7 @@
       document.addEventListener('keydown', firstInteraction, { once: true });
     })();
   </script>
+  <%- include('partials/footer') %>
 </body>
 </html>
 
