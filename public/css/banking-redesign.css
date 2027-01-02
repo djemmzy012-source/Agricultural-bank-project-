@@ -1,0 +1,574 @@
+/* AgriBank Texas — unified, traditional banking interface */
+:root {
+  --bank-forest: #123f2b;
+  --bank-forest-deep: #0b3020;
+  --bank-green: #1b5a3a;
+  --bank-gold: #b99a55;
+  --bank-paper: #f5f7f5;
+  --bank-border: #dce4de;
+  --bank-ink: #202b24;
+  --bank-muted: #657269;
+}
+html { color-scheme: light; }
+body {
+  background: var(--bank-paper) !important;
+  color: var(--bank-ink) !important;
+  font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif !important;
+  line-height: 1.5;
+}
+a { text-underline-offset: 3px; }
+button, input, select, textarea { font-family: inherit; }
+
+/* One restrained, familiar bank header across signed-in pages. */
+.bank-header, .topbar, .navbar, header.main-header {
+  background: var(--bank-forest) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.bank-header .header-inner, .topbar .topbar-inner, header.main-header .header-inner {
+  max-width: 1240px;
+  min-height: 62px;
+}
+.brand-logo { width: 190px; max-height: 46px; }
+.primary-nav, .top-nav {
+  background: var(--bank-forest) !important;
+  border-bottom: 3px solid var(--bank-gold) !important;
+}
+.primary-nav .nav-link, .top-nav a {
+  border-radius: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: .01em;
+}
+.primary-nav .nav-link.active, .top-nav a.active {
+  background: rgba(255,255,255,.09) !important;
+  border-bottom-color: var(--bank-gold) !important;
+}
+.secondary-nav, .subnav {
+  background: #fff !important;
+  border-bottom: 1px solid var(--bank-border) !important;
+  box-shadow: none !important;
+}
+.secondary-link, .subnav a {
+  color: #46554b !important;
+  font-weight: 600 !important;
+}
+.secondary-link.active, .subnav a.active {
+  color: var(--bank-forest) !important;
+  border-bottom-color: var(--bank-forest) !important;
+}
+
+/* Quiet account overview: no trading-style gradients, charts or oversized tiles. */
+.summary-card, .summary-card *, .balance-card, .balance-panel {
+  box-shadow: none !important;
+}
+.summary-card, .accounts-card, .activity-card, .side-card, .panel,
+.form-card, .form-panel, .account-card, .statement-card, .content-card,
+.sec-card, .payment-shortcut {
+  border: 1px solid var(--bank-border) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+}
+.summary-card, .balance-card, .balance-panel {
+  background: #fff !important;
+  color: var(--bank-ink) !important;
+}
+.summary-card h2, .summary-card h3, .summary-card strong,
+.balance-card h2, .balance-card h3 {
+  color: var(--bank-forest) !important;
+}
+.main, .page-wrap, .page-container, .main-content, .content-wrap {
+  max-width: 1240px;
+}
+h1, h2, h3, .page-heading h1, .greeting {
+  letter-spacing: 0 !important;
+}
+h1, .page-heading h1 {
+  color: var(--bank-forest-deep) !important;
+  font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif !important;
+  font-weight: 700 !important;
+}
+button, .btn, .action-btn, .btn-submit, .btn-green {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+.btn-primary, .btn-green, .btn-submit, .action-btn.primary {
+  background: var(--bank-forest) !important;
+  border-color: var(--bank-forest) !important;
+  color: #fff !important;
+}
+input, select, textarea {
+  border-radius: 4px !important;
+  box-shadow: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--bank-green) !important;
+  box-shadow: 0 0 0 2px rgba(27,90,58,.12) !important;
+}
+table { border-collapse: collapse; }
+th {
+  background: #f1f4f1 !important;
+  color: #3f4d43 !important;
+  font-weight: 700 !important;
+}
+td, th { border-color: var(--bank-border) !important; }
+.badge, .status-badge { border-radius: 3px !important; }
+
+/* Side content becomes a normal full-width lower section, never a floating rail. */
+.dashboard-grid, .billpay-layout, .deposit-layout, .transfer-layout,
+.content-layout, .page-grid, .account-layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.sidebar, .deposit-sidebar, .toc-sidebar, .side-column {
+  position: static !important;
+  width: auto !important;
+  max-width: none !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  margin: 18px 0 0 !important;
+}
+.sidebar .side-card, .deposit-sidebar .side-card { min-width: 0; }
+
+/* Keep the experience a banking website on phones: compact horizontal navigation,
+   ordinary page scrolling, readable rows and no fixed app-style bottom dock. */
+.mobile-nav, .mobile-bottom-nav, .bottom-tab-bar { display: none !important; }
+.top-nav, .nav-inner, .subnav-inner, .secondary-inner {
+  overflow-x: auto !important;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.main, .page-wrap, .page-container, .main-content {
+  width: 100%;
+  padding-left: clamp(14px, 3vw, 28px) !important;
+  padding-right: clamp(14px, 3vw, 28px) !important;
+}
+@media (max-width: 760px) {
+  .topbar-inner, .header-inner { gap: 10px !important; }
+  .brand-logo { width: 145px; max-width: 42vw; max-height: 38px; }
+  .top-nav a, .nav-link { padding: 10px 12px !important; font-size: 12px !important; }
+  .subnav a, .secondary-link { padding-left: 11px !important; padding-right: 11px !important; }
+  .greeting { font-size: 22px !important; margin-bottom: 16px !important; }
+  .dashboard-grid { display: block !important; }
+  .accounts-header, .panel-heading, .page-heading {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+  .account-row, .panel-body { padding: 15px !important; }
+  .summary-grid, .summary-cards, .dashboard-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  table { width: 100%; }
+  .table-wrap, .table-responsive { max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 440px) {
+  .brand-logo { width: 126px; max-width: 40vw; }
+  .top-actions, .header-actions { gap: 8px !important; }
+  .main, .page-wrap, .page-container, .main-content { padding-top: 18px !important; }
+  .summary-grid, .summary-cards, .dashboard-summary { grid-template-columns: 1fr !important; }
+  .panel, .form-card, .content-card { padding: 15px !important; }
+  .account-top { gap: 8px !important; }
+}
+
+/* AgriBank responsive consistency pass — shared across account pages */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+body { min-width: 0; }
+.topbar, .nav-container, .bank-header, header.main-header {
+  width: 100%;
+  max-width: 100%;
+}
+.topbar-inner, .header-inner, .nav-container .nav {
+  min-width: 0;
+  width: 100%;
+}
+.brand, .logo { min-width: 0; }
+.main, .page, .page-wrap, .page-container, .main-content, .content-wrap {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.dashboard-grid, .content-stack, .accounts-card, .activity-card,
+.accounts-panel, .account-row, .summary-card, .panel, .content-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.account-name, .balance-main, .balance-amount, .summary-number,
+.summary-amount, .total-balance, .transaction-table td {
+  overflow-wrap: anywhere;
+}
+.table-scroll, .table-wrap, .table-responsive {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.more-menu {
+  max-width: min(230px, calc(100vw - 28px));
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 760px) {
+  .topbar, .nav-container, .bank-header, header.main-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .topbar-inner, .header-inner, .nav-container .nav {
+    min-height: 58px;
+    gap: 10px !important;
+  }
+  .brand-logo, .logo img {
+    width: auto;
+    max-width: min(42vw, 154px);
+    max-height: 36px;
+    height: auto;
+  }
+  /* Keep one calm header row; the compact secondary row carries page navigation. */
+  .top-nav, .primary-nav, .nav-links {
+    display: none !important;
+  }
+  .top-actions, .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px !important;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .top-actions a, .header-actions a {
+    font-size: 12px !important;
+    padding: 7px 5px !important;
+  }
+  .subnav, .secondary-nav {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .subnav-inner, .secondary-inner {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 2px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .subnav a, .secondary-link {
+    flex: 0 0 auto;
+    padding: 11px 10px 9px !important;
+    font-size: 12.5px !important;
+  }
+  .main, .page, .page-wrap, .page-container, .main-content, .content-wrap {
+    padding: 20px 14px 34px !important;
+  }
+  .dashboard-grid {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+  .dashboard-grid > .content-stack,
+  .dashboard-grid > .sidebar {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard-grid > .sidebar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    margin-top: 16px !important;
+  }
+  .accounts-header, .panel-header, .section-heading {
+    min-width: 0;
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 14px !important;
+  }
+  .account-filter {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .account-filter select { max-width: 100%; }
+  .total-balance { max-width: 100%; }
+  .account-row, .panel-body {
+    padding: 15px 14px !important;
+  }
+  .account-top {
+    min-width: 0;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  .account-actions {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+  .account-actions > .btn,
+  .account-actions .more-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .account-actions .more-wrap .btn { width: 100%; }
+  .more-menu {
+    right: 0;
+    left: auto;
+    z-index: 500;
+  }
+  .balance-main, .balance-amount { font-size: clamp(22px, 6vw, 27px) !important; }
+  .summary-grid, .summary-cards, .dashboard-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  .summary-card { padding: 14px !important; }
+  .welcome-row { min-width: 0; flex-wrap: wrap; gap: 10px !important; }
+  .welcome-date { white-space: normal !important; }
+  .transaction-table { min-width: 620px; }
+}
+@media (max-width: 390px) {
+  .top-actions, .header-actions { gap: 5px !important; }
+  .top-actions a, .header-actions a { font-size: 11px !important; }
+  .brand-logo, .logo img { max-width: 39vw; }
+  .summary-grid, .summary-cards, .dashboard-summary {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .summary-card:first-child { grid-column: auto !important; }
+  .account-actions > .btn,
+  .account-actions .more-wrap { flex: 1 1 100%; }
+}
+
+/* AgriBank phone-width and header normalization v2 */
+/* Normalize the signed-in and shared site headers without changing page links. */
+html body .topbar,
+html body .nav-container,
+html body .bank-header,
+html body header.main-header {
+  background: #123f2b !important;
+  color: #fff !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-shadow: none !important;
+}
+html body .topbar-inner,
+html body .nav-container > .nav,
+html body .bank-header .header-inner,
+html body header.main-header .header-inner {
+  width: min(1240px, calc(100% - 40px)) !important;
+  max-width: 1240px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+html body .nav-container .logo {
+  color: #fff !important;
+  flex: 0 0 auto;
+}
+html body .nav-container > .nav > ul {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px 14px !important;
+}
+html body .nav-container > .nav > ul a:not(.btn) {
+  color: rgba(255,255,255,.94) !important;
+}
+html body .nav-container > .nav > ul .btn-outline {
+  color: #fff !important;
+  border-color: rgba(255,255,255,.45) !important;
+}
+html body .nav-container > .nav > ul .btn-primary {
+  background: #fff !important;
+  border-color: #fff !important;
+  color: #123f2b !important;
+}
+html body .main,
+html body main.main {
+  width: 100% !important;
+  max-width: 1280px !important;
+  min-width: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: clamp(14px, 3vw, 24px) !important;
+  padding-right: clamp(14px, 3vw, 24px) !important;
+}
+html body .dashboard-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html body .dashboard-grid > *,
+html body .content-stack,
+html body .accounts-card,
+html body .activity-card,
+html body .account-row,
+html body .summary-grid > *,
+html body .account-top > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html body .accounts-card,
+html body .activity-card,
+html body .account-row,
+html body .accounts-header,
+html body .section-heading {
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+html body .account-name,
+html body .balance-main,
+html body .summary-number,
+html body .total-balance,
+html body .tx-name,
+html body .tx-amount {
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+html body .account-actions {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html body .more-wrap { position: relative; }
+html body .more-menu {
+  z-index: 1000 !important;
+  max-width: min(230px, calc(100vw - 28px)) !important;
+  max-height: min(58vh, 400px) !important;
+  overflow-y: auto !important;
+}
+@media (max-width: 760px) {
+  html body .topbar,
+  html body .nav-container,
+  html body .bank-header,
+  html body header.main-header {
+    min-height: 56px !important;
+  }
+  html body .topbar-inner,
+  html body .nav-container > .nav,
+  html body .bank-header .header-inner,
+  html body header.main-header .header-inner {
+    width: calc(100% - 28px) !important;
+    min-height: 56px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+  html body .brand-logo {
+    width: auto !important;
+    max-width: min(43vw, 154px) !important;
+    max-height: 34px !important;
+    height: auto !important;
+  }
+  html body .top-nav {
+    display: none !important;
+  }
+  html body .top-actions,
+  html body .header-actions {
+    margin-left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    white-space: nowrap !important;
+  }
+  html body .top-actions a,
+  html body .header-actions a {
+    font-size: 12px !important;
+    padding: 6px 5px !important;
+  }
+  html body .subnav {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 10px !important;
+  }
+  html body .subnav-inner {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  html body .subnav a {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  html body .nav-container > .nav > ul {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    padding: 3px 0 5px !important;
+    scrollbar-width: none;
+  }
+  html body .nav-container > .nav > ul::-webkit-scrollbar { display: none; }
+  html body .main,
+  html body main.main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 18px 14px 32px !important;
+    overflow: visible !important;
+  }
+  html body .dashboard-grid {
+    display: block !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  html body .dashboard-grid > .sidebar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    margin: 16px 0 0 !important;
+  }
+  html body .accounts-header,
+  html body .section-heading,
+  html body .account-top {
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+  html body .account-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 7px !important;
+  }
+  html body .account-actions > .btn,
+  html body .account-actions .more-wrap {
+    flex: 1 1 90px !important;
+    min-width: 0 !important;
+  }
+  html body .account-actions .more-wrap > .btn { width: 100% !important; }
+  html body .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 390px) {
+  html body .topbar-inner,
+  html body .nav-container > .nav {
+    width: calc(100% - 24px) !important;
+  }
+  html body .brand-logo { max-width: 38vw !important; }
+  html body .top-actions a { font-size: 11px !important; }
+  html body .summary-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html body .account-actions > .btn,
+  html body .account-actions .more-wrap { flex-basis: 100% !important; }
+}

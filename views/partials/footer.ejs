@@ -1,36 +1,51 @@
-<footer style="background: #1f2937; color: #9ca3af; padding: 60px 0 20px; margin-top: auto; border-top: 1px solid #374151;">
-  <div class="container">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
-      
+<footer class="agribank-footer" role="contentinfo">
+  <style>
+    .agribank-footer{width:100%;margin-top:auto;background:#092f1d;color:#dbe7de;padding:42px 0 18px;font-family:inherit;box-sizing:border-box}
+    .agribank-footer *{box-sizing:border-box}
+    .agribank-footer-inner{width:min(1160px,calc(100% - 40px));margin:0 auto}
+    .agribank-footer-top{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(140px,1fr));gap:34px;padding-bottom:30px}
+    .agribank-footer-signature{display:inline-flex;align-items:center;min-height:52px;margin-bottom:12px}
+    .agribank-footer-logo{display:block;width:172px;max-width:100%;height:auto;filter:brightness(0) invert(1);object-fit:contain;object-position:left center}
+    .agribank-footer-tagline{max-width:300px;margin:0;color:#c3d4c8;font-size:14px;line-height:1.7}
+    .agribank-footer-heading{margin:5px 0 13px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+    .agribank-footer-links{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+    .agribank-footer-links a{color:#dbe7de;text-decoration:none;font-size:14px;transition:color .18s ease}
+    .agribank-footer-links a:hover,.agribank-footer-links a:focus{color:#fff;text-decoration:underline;text-underline-offset:3px}
+    .agribank-footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.16);padding-top:16px;color:#afc4b5;font-size:12px}
+    .agribank-footer-bottom p{margin:0}
+    @media(max-width:640px){.agribank-footer{padding:32px 0 16px}.agribank-footer-top{grid-template-columns:1fr 1fr;gap:24px 18px}.agribank-footer-brand{grid-column:1/-1}.agribank-footer-logo{width:158px}.agribank-footer-bottom{align-items:flex-start;flex-direction:column;gap:5px}}
+  </style>
+  <div class="agribank-footer-inner">
+    <div class="agribank-footer-top">
+      <div class="agribank-footer-brand">
+        <a class="agribank-footer-signature" href="/" aria-label="AgriBank Texas home">
+          <img class="agribank-footer-logo" src="/images/agribank-logo.png" alt="AgriBank Texas">
+        </a>
+        <p class="agribank-footer-tagline">Thoughtful banking for the people, businesses, and communities we serve.</p>
+      </div>
       <div>
-        <h4 style="color: white; margin-bottom: 20px; font-weight: 700;">Products</h4>
-        <ul style="list-style: none; padding: 0; line-height: 2;">
-          <li><a href="#" style="color: inherit; text-decoration: none;">Checking Accounts</a></li>
-          <li><a href="#" style="color: inherit; text-decoration: none;">High Yield Savings</a></li>
-          <li><a href="#" style="color: inherit; text-decoration: none;">Equipment Loans</a></li>
+        <h2 class="agribank-footer-heading">Explore</h2>
+        <ul class="agribank-footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About AgriBank</a></li>
+          <li><a href="/small-business">Business Banking</a></li>
+          <li><a href="/login">Online Banking</a></li>
         </ul>
       </div>
-
       <div>
-        <h4 style="color: white; margin-bottom: 20px; font-weight: 700;">Support</h4>
-        <ul style="list-style: none; padding: 0; line-height: 2;">
-          <li><a href="#" style="color: inherit; text-decoration: none;">Contact Us</a></li>
-          <li><a href="#" style="color: inherit; text-decoration: none;">Find a Branch</a></li>
-          <li><a href="#" style="color: inherit; text-decoration: none;">Report Fraud</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h4 style="color: white; margin-bottom: 20px; font-weight: 700;">Legal</h4>
-        <ul style="list-style: none; padding: 0; line-height: 2;">
-          <li><a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a></li>
-          <li><a href="#" style="color: inherit; text-decoration: none;">Terms of Use</a></li>
+        <h2 class="agribank-footer-heading">Resources</h2>
+        <ul class="agribank-footer-links">
+          <li><a href="/help">Help Center</a></li>
+          <li><a href="/support">Contact Support</a></li>
+          <li><a href="/security">Security</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms of Use</a></li>
         </ul>
       </div>
     </div>
-    
-    <div style="border-top: 1px solid #374151; padding-top: 20px; text-align: center; font-size: 0.85rem;">
-      <p>&copy; 2026 AgriBank. All rights reserved. </p>
+    <div class="agribank-footer-bottom">
+      <p>&copy; <%= new Date().getFullYear() %> AgriBank Texas. All rights reserved.</p>
+      <p>AgriBank Texas</p>
     </div>
   </div>
 </footer>

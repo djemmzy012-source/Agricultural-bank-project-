@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Transfer Funds | AgriBank</title>
+  <title>Transfer Funds | AgriBank Texas</title>
   <meta name="theme-color" content="#0c3f24">
-  <meta name="description" content="Manage account transfers and payment services with AgriBank.">
+  <meta name="description" content="Manage account transfers and payment services with AgriBank Texas.">
 
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 
@@ -1023,6 +1023,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/css/banking-redesign.css">
 </head>
 
 <body>
@@ -1039,11 +1040,11 @@
   <header class="bank-header">
     <div class="topbar">
       <div class="header-inner">
-        <a class="brand" href="/dashboard" aria-label="AgriBank dashboard">
+        <a class="brand" href="/dashboard" aria-label="AgriBank Texas dashboard">
           <img
             class="brand-logo"
             src="/images/agribank-logo.png"
-            alt="AgriBank"
+            alt="AgriBank Texas"
           >
         </a>
 
@@ -1057,10 +1058,12 @@
 
     <nav class="primary-nav" aria-label="Primary navigation">
       <div class="nav-inner">
+        <a href="/dashboard" class="nav-link">Overview</a>
         <a href="/accounts" class="nav-link">Accounts</a>
-        <a href="/transfer" class="nav-link active" aria-current="page">Transfer</a>
-        <a href="/deposits" class="nav-link">Deposit</a>
-        <a href="/profile" class="nav-link">Security</a>
+        <a href="/transactions" class="nav-link">Activity</a>
+        <a href="/transfer" class="nav-link active" aria-current="page">Transfers &amp; payments</a>
+        <a href="/deposits" class="nav-link">Deposit checks</a>
+        <a href="/loans" class="nav-link">Loans</a>
       </div>
     </nav>
 
@@ -1069,9 +1072,9 @@
         <a href="/dashboard" class="secondary-link">Overview</a>
         <a href="/transactions" class="secondary-link">Activity</a>
         <a href="/transfer" class="secondary-link active" aria-current="page">Transfers</a>
-        <a href="/billpay" class="secondary-link">Bill Pay</a>
-        <a href="/statements" class="secondary-link">Statements &amp; documents</a>
-        <a href="/profile" class="secondary-link">Profile &amp; settings</a>
+        <a href="/billpay" class="secondary-link">Bill payments</a>
+        <a href="/statements" class="secondary-link">Statements</a>
+        <a href="/profile" class="secondary-link">Profile &amp; security</a>
       </div>
     </nav>
   </header>
@@ -1079,7 +1082,7 @@
   <main class="page-wrap">
     <div class="breadcrumbs">
       <a href="/dashboard">Home</a> /
-      <a href="/transfer">Pay &amp; transfer</a> /
+      <a href="/transfer">Transfers &amp; payments</a> /
       Transfer funds
     </div>
 
@@ -1393,7 +1396,7 @@
   <div class="authorization-brand">
     <img
       src="/images/agribank-logo.png"
-      alt="AgriBank"
+      alt="AgriBank Texas"
       class="authorization-logo"
     >
   </div>
@@ -1421,7 +1424,7 @@
   <h2 class="form-heading">Authorization Required</h2>
 
   <p class="form-description">
-    Continue only with an authorization code issued through your bank's verified security process.
+    Enter your six-digit transfer security PIN below. If you have not set up a PIN, you can request a one-time authorization code by email.
   </p>
 
   <div
@@ -1434,14 +1437,14 @@
 
   <div class="form-group">
     <label class="form-label" for="auth-code">
-      Authorization Code
+      Transfer PIN / Authorization Code
     </label>
 
     <input
       id="auth-code"
       type="password"
       class="form-input authorization-code-input"
-      placeholder="Enter your authorization code"
+      placeholder="Enter your six-digit PIN or email code"
       maxlength="12"
       autocomplete="one-time-code"
       inputmode="numeric"
@@ -1450,8 +1453,8 @@
   </div>
 
   <div class="authorization-resend">
-    <span>Need a new code?</span>
-    <a href="#" id="resend-code">Request another code</a>
+    <span>Need a one-time email code instead?</span>
+    <a href="#" id="resend-code">Send email authorization code</a>
   </div>
 
   <button
@@ -1459,7 +1462,7 @@
     class="btn-submit authorization-submit"
     id="confirm-transfer-btn"
   >
-    Submit for Verification →
+    Authorize Transfer →
   </button>
 
   <button
@@ -1472,6 +1475,7 @@
 
   <p id="authorization-help" class="form-footnote">
     Never share your password or security PIN with another person.
+    <a href="/security/transfer-pin" class="security-pin-link">Set up or change your transfer PIN</a>
   </p>
 
   <div class="authorization-security">
@@ -1541,12 +1545,7 @@
     </div>
   </main>
 
-  <footer class="bank-footer">
-    <div class="footer-inner">
-      <span class="footer-brand">AgriBank</span>
-      <span>Account services · Transfers · Customer support</span>
-    </div>
-  </footer>
+  
 
   <script>
     let pendingForm = null;
@@ -1642,6 +1641,7 @@
         authStep.classList.remove('hidden');
         authCodeInput.value = '';
         authCodeInput.focus();
+        requestAuthorizationCode();
 
         authStep.scrollIntoView({
           behavior: 'smooth',
@@ -1718,12 +1718,10 @@ function showAuthorizationStatus(message, type) {
   authorizationStatus.hidden = false;
 }
 
-resendCodeLink.addEventListener('click', async function(event) {
-  event.preventDefault();
-
+async function requestAuthorizationCode() {
   if (!pendingForm) {
     showAuthorizationStatus(
-      'Please select a transfer form before continuing.',
+      'Please select a transfer before requesting a verification code.',
       'error'
     );
     return;
@@ -1738,42 +1736,44 @@ resendCodeLink.addEventListener('click', async function(event) {
   const formData = new FormData(pendingForm);
 
   resendCodeLink.setAttribute('aria-disabled', 'true');
-  resendCodeLink.textContent = 'Requesting…';
+  resendCodeLink.textContent = 'Sending…';
+  showAuthorizationStatus('Sending a verification code to your registered email address…', 'info');
 
   try {
     const response = await fetch('/transfer/request-code', {
       method: 'POST',
       body: new URLSearchParams(formData),
-      headers: {
-        'Accept': 'application/json'
-      }
+      headers: { 'Accept': 'application/json' }
     });
 
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        result.message || 'Unable to request an authorization code.'
-      );
+      throw new Error(result.message || 'Unable to send the verification code.');
     }
 
     showAuthorizationStatus(
-      result.message ||
-      'The authorization code has been sent to your registered email address.',
+      result.message || 'A verification code has been sent to your registered email address.',
       'success'
     );
   } catch (error) {
     showAuthorizationStatus(
-      error.message ||
-      'Unable to request an authorization code. Please try again.',
+      error.message || 'Unable to send the verification code. Please try again.',
       'error'
     );
   } finally {
     resendCodeLink.removeAttribute('aria-disabled');
     resendCodeLink.textContent = originalText;
   }
+}
+
+resendCodeLink.addEventListener('click', function(event) {
+  event.preventDefault();
+  if (resendCodeLink.getAttribute('aria-disabled') === 'true') return;
+  requestAuthorizationCode();
 });
   </script>
+  <%- include('partials/footer') %>
 </body>
 
 </html>
